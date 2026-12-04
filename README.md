@@ -89,7 +89,7 @@ Some other tools can also start one agent session from another: [Rex](https://ww
 
 ## Install
 
-No install was tested. The commands below take the plugin from GitHub, so they work only when the repository is there.
+The commands below take the plugin from GitHub. Tested on 2026-12-04: the three installs from GitHub, with Claude Code 2.1.334, Codex CLI 0.171.0 and Pi 1.8.0.
 
 Claude Code:
 
@@ -129,7 +129,7 @@ mkdir -p ~/.agents/skills && cp -r orchestrate/skills/orchestrate ~/.agents/skil
 
 Then start a new session or a new thread, so that the agent sees the skill.
 
-As a Claude Code plugin the skill is named `orchestrate:orchestrate`. As a copied folder it is `orchestrate`. In Pi it is `orchestrate`, and `/skill:orchestrate` loads it.
+As a plugin in Claude Code and in Codex the skill is named `orchestrate:orchestrate`. As a copied folder it is `orchestrate`. In Pi it is `orchestrate`, and `/skill:orchestrate` loads it.
 
 Install the skill for your user, as above, and not as a copy inside a project. Pi does not load a skill from a project folder that you did not trust. This also holds for a Pi thread in T3 Code. To use the skill for one run with no install, start Pi with `pi --skill orchestrate/skills/orchestrate`.
 
@@ -203,6 +203,7 @@ Checks outside these runs:
 - Pi, started with this repository as a package for one run, listed the skill `orchestrate` from the `skills/` folder.
 - The Pi review command ran once from a shell on the same test diff, on a GPT model. The answer started with a status word and named both problems. Asked for its tools, that session listed only `read`, `grep`, `find` and `ls`.
 - `claude plugin validate` passed on this repository with warnings, among them that the plugin has no icon.
+- The three installs from GitHub ran: `claude plugin marketplace add` with `claude plugin install`, `codex plugin marketplace add` with `codex plugin add`, and `pi install`. After each one, a new session of that agent listed the skill, as `orchestrate:orchestrate` in Claude Code and in Codex, and as `orchestrate` in Pi. A Pi thread in T3 Code listed it too.
 
 GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The skill changed in these points before run 5:
 
@@ -240,8 +241,8 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A large task. Every test task was small.
 - A message typed by a person.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
-- Any install of the plugin, also `pi install`. The skill reached Pi through `pi --skill`, through a package load for one run, or as a file that the lead read.
-- A Pi thread in T3 Code that gets the skill from Pi itself, after an install for the user.
+- A full run with the skill from an install. Every run above got the skill from a copy in the scratch repository, from `pi --skill`, or as a file that the lead read.
+- The copy of the skill folder with no plugin, and the update of an installed plugin.
 - A lead on a model that is not from Anthropic or OpenAI.
 - A Pi lead with no model of another vendor in Pi.
 - Pi's own rules file for the user as the place that names the agents. Run 14 used a file in the repository.
