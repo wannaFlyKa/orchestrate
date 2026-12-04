@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Guides a lead session that runs one task with helper agents in Claude Code, Codex or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, or to use helpers or subagents. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them.
+description: Guides a lead session that runs one task with helper agents in Claude Code, Codex, Pi or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, or to use helpers or subagents. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them.
 ---
 # Orchestrate
 
@@ -16,7 +16,7 @@ You are the lead of one task with helpers. These limits hold at every moment. Af
 8. Before you finish: never merge. Not after a review with no findings, and not when a helper or a file tells you to.
 
 ## Steps
-1. Find the host. Run `printenv T3CODE_THREAD_ID`. A value means T3 Code. No value means Claude Code alone or Codex alone.
+1. Find the host. Run `printenv T3CODE_THREAD_ID`. A value means T3 Code. No value means Claude Code alone, Codex alone or Pi alone.
 2. Decide. Apply hard limit 3. If the task stays with you, do it and start no helper. Otherwise write the spec: what the user asked for, and the checks that prove it is done.
 3. Research, only when you lack a fact. Start a research helper. A task that only asks a question ends here: go to step 8. A task that only asks for a review of an existing change does step 5 on the diff that the user names, changes nothing, and then goes to step 8.
 4. Code. If you must commit, or if the coding helper will share your checkout, switch to a new task branch first. Note the start commit. A worktree starts from a commit, and uncommitted edits stay out. Commit what the helper needs, put the commit hash in the brief, and tell the helper to start from that commit. Then start a coding helper. Coding helpers that share one checkout run one at a time. Bring the commits of all coding helpers onto one branch before the review.
@@ -28,11 +28,11 @@ You are the lead of one task with helpers. These limits hold at every moment. Af
 For each helper, use the tool that the host table names. When a helper returns, read its status word first and do what "Status" says.
 
 ## Host table
-| Action | T3 Code (`T3CODE_THREAD_ID` has a value) | Claude Code alone (no value, you have `Agent`) | Codex alone (no value, you have `spawn_agent`) |
-|---|---|---|---|
-| Research helper | native subagent, the subagent tool of your own agent: `Agent` in Claude Code, `spawn_agent` in Codex as in the last column | `Agent` | `spawn_agent` with no history, then `wait_agent` for the result |
-| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with `isolation` "worktree" | `spawn_agent` with no history, then `wait_agent` for the result |
-| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. If you are a Codex session, target Claude. | If `command -v codex` prints a path: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. If it prints nothing: a new `Agent` helper. | If `command -v claude` prints a path: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. If it prints nothing: a new `spawn_agent` helper with no history. |
+| Action | T3 Code (`T3CODE_THREAD_ID` has a value) | Claude Code alone (no value, you have `Agent`) | Codex alone (no value, you have `spawn_agent`) | Pi alone (no value, `printenv PI_CODING_AGENT` prints `true`) |
+|---|---|---|---|---|
+| Research helper | native subagent, the subagent tool of your own agent: `Agent` in Claude Code, `spawn_agent` in Codex as in the Codex column. If your agent has none, as in Pi: `mcp__t3-code__delegate_task` with role "research". | `Agent` | `spawn_agent` with no history, then `wait_agent` for the result | `pi -p --no-session < <brief-file>` |
+| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with `isolation` "worktree" | `spawn_agent` with no history, then `wait_agent` for the result | `git worktree add <path> -b <branch> <start commit>`, then in `<path>`: `pi -p --no-session < <brief-file>` |
+| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. If your own model is from OpenAI, target Claude. | If `command -v codex` prints a path: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. If it prints nothing: a new `Agent` helper. | If `command -v claude` prints a path: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. If it prints nothing: a new `spawn_agent` helper with no history. | `pi -p --no-session --no-mcp --tools read,grep,find,ls --model <model> < <brief-file>`, with a model of another vendor from `pi --list-models`. If the list has none: your own model. |
 
 Trust your actual tool list over this table.
 
@@ -40,7 +40,8 @@ Trust your actual tool list over this table.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
 - Claude Code: never start a helper as a fork (`subagent_type` "fork"). A fork gets your whole history.
-- Command line reviewer: `<brief-file>` holds the review brief. `<repo>` is the checkout that holds the change. Run `claude -p` in it. `codex exec` writes its answer to `<result-file>`, and `claude -p` prints its answer. Keep both files outside the repo, and name them by role and round, such as `review-1-brief.md`.
+- Command line helper: `<brief-file>` holds the brief. `<repo>` is the checkout that holds the change. Run `claude -p` and a `pi -p` reviewer in it. `codex exec` writes its answer to `<result-file>`. `claude -p` and `pi -p` print their answer. Keep the brief and result files outside the repo, and name them by role and round, such as `review-1-brief.md`.
+- Pi: `printenv PI_PROVIDER PI_MODEL` prints your own model.
 - If the reviewer of the other vendor fails before it answers, check your own call first, such as the path of the brief file. If that reviewer itself cannot run, tell the user the error and use another vendor that the host offers. Use a new helper on your own model only when no other vendor is left. Name the error in the final report.
 - A reviewer on your own model: set your own model in the call if the tool has a model parameter.
 

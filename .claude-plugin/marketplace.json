@@ -8,7 +8,7 @@
     {
       "name": "orchestrate",
       "source": "./",
-      "description": "A skill that tells a lead session how to run one task with research, coding and review helpers, in Claude Code, Codex or T3 Code."
+      "description": "A skill that tells a lead session how to run one task with research, coding and review helpers, in Claude Code, Codex, Pi or T3 Code."
     }
   ]
 }
