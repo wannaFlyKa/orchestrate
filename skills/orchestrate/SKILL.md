@@ -36,7 +36,7 @@ For each helper, use the tool that the host table names. When a helper returns, 
 
 Trust your actual tool list over this table.
 
-- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` and `model` for `target` from its answer. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
+- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` for `target` from its answer. Set `model` only when the user named one or the vendor rule needs one. Without it the host picks its default model for that agent. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
 - T3 Code: a helper with no `target` runs on your own agent and model. If the user or their rules name another agent or another model than yours for a role, such as "coding helpers on Claude Code", start that helper through `mcp__t3-code__delegate_task` with that agent and model as `target`, also for research. For the reviewer the vendor rule comes first: a named reviewer runs on a model of another vendor than yours, which you pick on the named agent if the user named none. If the named agent has no such model and the host has one elsewhere, tell the user and use the table.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
@@ -47,10 +47,10 @@ Trust your actual tool list over this table.
 - A reviewer on your own model: set your own model in the call if the tool has a model parameter.
 
 ## Agents in T3 Code
-The user chooses the agent of each role once. The choice is in `~/.config/orchestrate/t3-code.txt`, with one line for a role, such as `coding: <providerInstanceId>`, `coding: <providerInstanceId> <model>` or `review: default`.
-- Before the first helper, read the file with `cat`. A line counts as the user's words for that role. `default`, or no line, means the table.
+The user chooses the agent of each role once. The choice is in the Markdown file `~/.config/orchestrate/t3-code.md`, as a list with one item for a role, such as `- coding: <providerInstanceId>`, `- coding: <providerInstanceId> <model>` or `- review: default`.
+- Before the first helper, read the file with `cat`. An item counts as the user's words for that role. `default`, or no item, means the table.
 - If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` that can run a helper and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model only if the user named one, then go on. If no person can answer, use the table and write no file.
-- If the user asks to change the agents, change the lines of the roles that they name and keep the other lines. Ask only when the request is not clear. For each role the order is: words in the task, then the rules of the user or the project, then the file, then the table.
+- If the user asks to change the agents, change the items of the roles that they name and keep the other items. Ask only when the request is not clear. For each role the order is: words in the task, then the rules of the user or the project, then the file, then the table.
 
 ## Brief
 The roles are research, coding and review. A role is a brief, not an agent type. Create no custom agent type.
