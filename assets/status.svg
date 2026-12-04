@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-label="How the orchestrate skill works, with its rules and its test status" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif" fill="#1f2328">
+
+  <!-- Light card, so the picture reads on a white page and on a dark page -->
+  <rect x="1" y="1" width="958" height="638" rx="24" fill="#f6f8fa" stroke="#d0d7de" stroke-width="2"/>
+
+  <text x="40" y="56" font-size="30" font-weight="700">How orchestrate works</text>
+
+  <!-- The person -->
+  <g id="person">
+    <circle cx="84" cy="194" r="24" fill="#24292f"/>
+    <path d="M42 268 Q42 226 84 226 Q126 226 126 268 Z" fill="#24292f"/>
+    <text x="84" y="304" font-size="22" font-weight="700" text-anchor="middle">You</text>
+  </g>
+
+  <!-- Person to lead -->
+  <g id="arrow-task">
+    <path d="M140 226 H216" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M230 226 l-16 -9 v18 z" fill="#57606a"/>
+    <text x="184" y="210" font-size="18" text-anchor="middle" fill="#57606a">one task</text>
+  </g>
+
+  <!-- The lead -->
+  <g id="lead">
+    <path d="M282 192 V178" fill="none" stroke="#0969da" stroke-width="4"/>
+    <circle cx="282" cy="172" r="7" fill="#0969da"/>
+    <rect x="233" y="212" width="12" height="24" rx="4" fill="#0969da"/>
+    <rect x="319" y="212" width="12" height="24" rx="4" fill="#0969da"/>
+    <rect x="242" y="190" width="80" height="68" rx="16" fill="#0969da"/>
+    <circle cx="264" cy="218" r="9" fill="#ffffff"/>
+    <circle cx="300" cy="218" r="9" fill="#ffffff"/>
+    <circle cx="266" cy="219" r="4" fill="#24292f"/>
+    <circle cx="302" cy="219" r="4" fill="#24292f"/>
+    <path d="M268 240 Q282 250 296 240" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+    <text x="282" y="304" font-size="22" font-weight="700" text-anchor="middle">Lead</text>
+  </g>
+
+  <!-- Lead to the three helpers -->
+  <g id="arrows-briefs">
+    <path d="M342 226 H424 M424 128 H420 Q408 128 408 140 V362 Q408 374 420 374 H424" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M438 128 l-16 -9 v18 z" fill="#57606a"/>
+    <path d="M438 226 l-16 -9 v18 z" fill="#57606a"/>
+    <path d="M438 374 l-16 -9 v18 z" fill="#57606a"/>
+    <text x="372" y="210" font-size="18" text-anchor="middle" fill="#57606a">briefs</text>
+  </g>
+
+  <!-- Research helper -->
+  <g id="helper-research">
+    <rect x="444" y="92" width="286" height="72" rx="14" fill="#ffffff" stroke="#8250df" stroke-width="2.5"/>
+    <circle cx="482" cy="128" r="24" fill="#fbefff"/>
+    <circle cx="479" cy="125" r="10" fill="none" stroke="#8250df" stroke-width="3.5"/>
+    <path d="M486.5 132.5 L495 141" fill="none" stroke="#8250df" stroke-width="4" stroke-linecap="round"/>
+    <text x="518" y="136" font-size="22" font-weight="700">Research</text>
+  </g>
+
+  <!-- Coding helper. The second card behind it stands for its own copy of the code. -->
+  <g id="helper-coding">
+    <rect x="452" y="188" width="286" height="92" rx="14" fill="#dafbe1" stroke="#1a7f37" stroke-width="2"/>
+    <rect x="444" y="180" width="286" height="92" rx="14" fill="#ffffff" stroke="#1a7f37" stroke-width="2.5"/>
+    <circle cx="482" cy="226" r="24" fill="#dafbe1"/>
+    <path d="M477 215 l-10 11 l10 11 M487 215 l10 11 l-10 11" fill="none" stroke="#1a7f37" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="518" y="220" font-size="22" font-weight="700">Coding</text>
+    <text x="518" y="246" font-size="18" fill="#57606a">own copy of code</text>
+  </g>
+
+  <!-- Review sends the work back to coding -->
+  <g id="arrow-send-back">
+    <path d="M482 316 V302" fill="none" stroke="#bc4c00" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M482 286 l-9 16 h18 z" fill="#bc4c00"/>
+    <text x="502" y="307" font-size="18" fill="#953800">send back, max 3</text>
+  </g>
+
+  <!-- Review helper -->
+  <g id="helper-review">
+    <rect x="444" y="320" width="286" height="108" rx="14" fill="#ffffff" stroke="#bc4c00" stroke-width="2.5"/>
+    <circle cx="482" cy="374" r="24" fill="#fff1e5"/>
+    <path d="M464 374 Q482 357 500 374 Q482 391 464 374 Z" fill="none" stroke="#bc4c00" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="482" cy="374" r="5.5" fill="#bc4c00"/>
+    <text x="518" y="356" font-size="22" font-weight="700">Review</text>
+    <text x="518" y="382" font-size="18" fill="#57606a">another vendor's AI</text>
+    <text x="518" y="406" font-size="18" fill="#57606a">sees only spec + diff</text>
+  </g>
+
+  <!-- Review passes, then the draft pull request -->
+  <g id="arrow-result">
+    <path d="M732 374 H750 Q762 374 762 362 V238 Q762 226 774 226 H786" fill="none" stroke="#57606a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M800 226 l-16 -9 v18 z" fill="#57606a"/>
+    <circle cx="762" cy="304" r="14" fill="#1a7f37"/>
+    <path d="M755 304 l5 6 l9 -11" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- The draft pull request -->
+  <g id="document">
+    <path d="M806 174 H870 L894 198 V278 H806 Z" fill="#ffffff" stroke="#0969da" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M870 174 V198 H894" fill="none" stroke="#0969da" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M822 216 H878 M822 234 H878 M822 252 H858" fill="none" stroke="#afb8c1" stroke-width="4" stroke-linecap="round"/>
+    <text x="850" y="306" font-size="20" font-weight="700" text-anchor="middle">Draft</text>
+    <text x="850" y="330" font-size="20" font-weight="700" text-anchor="middle">pull request</text>
+    <text x="850" y="356" font-size="18" text-anchor="middle" fill="#57606a">for you</text>
+  </g>
+
+  <!-- Hard limits -->
+  <g id="rules">
+    <rect x="40" y="452" width="380" height="160" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+    <text x="62" y="486" font-size="20" font-weight="700">Rules</text>
+    <g font-size="18">
+      <circle cx="72" cy="509" r="8" fill="#cf222e"/>
+      <rect x="67" y="507.5" width="10" height="3" rx="1.5" fill="#ffffff"/>
+      <text x="92" y="515">Small task: no helpers</text>
+      <circle cx="72" cy="535" r="8" fill="#cf222e"/>
+      <rect x="67" y="533.5" width="10" height="3" rx="1.5" fill="#ffffff"/>
+      <text x="92" y="541">Helpers start no helpers</text>
+      <circle cx="72" cy="561" r="8" fill="#cf222e"/>
+      <rect x="67" y="559.5" width="10" height="3" rx="1.5" fill="#ffffff"/>
+      <text x="92" y="567">Max 3 review rounds</text>
+      <circle cx="72" cy="587" r="8" fill="#cf222e"/>
+      <rect x="67" y="585.5" width="10" height="3" rx="1.5" fill="#ffffff"/>
+      <text x="92" y="593">Never merge</text>
+    </g>
+  </g>
+
+  <!-- Status strip. Update the four texts and the three dot colours when the status changes. -->
+  <g id="status">
+    <rect x="444" y="452" width="476" height="160" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+    <text x="466" y="486" font-size="20" font-weight="700">Status</text>
+    <text id="status-version" x="898" y="486" font-size="18" text-anchor="end" fill="#57606a">Version 1</text>
+    <circle id="dot-t3code" cx="476" cy="514" r="8" fill="#1a7f37"/>
+    <text id="status-t3code" x="496" y="520" font-size="18">T3 Code: tested</text>
+    <circle id="dot-claude-code" cx="476" cy="546" r="8" fill="#8c959f"/>
+    <text id="status-claude-code" x="496" y="552" font-size="18">Claude Code alone: not tested</text>
+    <circle id="dot-codex" cx="476" cy="578" r="8" fill="#8c959f"/>
+    <text id="status-codex" x="496" y="584" font-size="18">Codex alone: not tested</text>
+  </g>
+</svg>
