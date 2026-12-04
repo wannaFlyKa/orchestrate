@@ -56,7 +56,7 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
 |---|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent or model for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
@@ -66,10 +66,10 @@ In T3 Code you choose the agent for each role. This lets a small lead, such as P
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the file `~/.config/orchestrate/t3-code.txt`. Each line has a role, then the name that T3 Code has for the agent, then a model if you named one. `default`, or no line, means the table above.
-- To change it later, tell the lead to change the agents of the helpers, or edit the file. If you delete the file, the lead asks again.
+- To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". Words in a task come before the file.
-- The lead asks only a person. When another agent or a schedule starts the task, the lead uses the table and writes no file.
-- When you name the lead's own agent, nothing changes for that helper.
+- The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
+- When you name the lead's own agent and no other model, nothing changes for that helper.
 
 ```text
 research: claudeAgent
@@ -77,7 +77,7 @@ coding: claudeAgent
 review: codex
 ```
 
-Outside T3 Code the skill does not ask, and it writes no file. For the reviewer, the vendor rule comes first. The lead uses a reviewer that you name only if its model is from another vendor than the model of the lead, or if T3 Code has no model of another vendor. Otherwise the lead tells you and follows the table.
+Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, the vendor rule comes first. The lead uses a reviewer that you name only if its model is from another vendor than the model of the lead, or if T3 Code has no model of another vendor. Otherwise the lead tells you and follows the table.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
@@ -85,7 +85,7 @@ When T3 Code does not have the agent that the table names for the review, the le
 
 Tool names change. The skill tells the lead to trust its actual tool list over this table.
 
-Some other tools can also start one agent session from another: [Rex](https://www.superlogical.com/rex), [herder](https://github.com/herder-sh/herder), [herdr](https://github.com/herdrdev/herdr), [Paseo](https://github.com/getpaseo/paseo) and [Orca](https://github.com/stablyai/orca). The skill has no column for them yet. Inside such a tool, the lead uses the column of its own agent, as if it ran alone. A column for one of them needs two things: the command of the tool that starts an agent, and a variable or a command that tells the lead that it runs in that tool.
+Some other tools can also start one agent session from another: [Rex](https://www.superlogical.com/rex), [herder](https://github.com/herder-sh/herder), [herdr](https://github.com/herdrdev/herdr), [Paseo](https://github.com/getpaseo/paseo) and [Orca](https://github.com/stablyai/orca). The skill has no column for them yet. Inside such a tool, a lead on Claude Code, Codex or Pi uses the column of its own agent, as if it ran alone. A column for one of them needs two things: the command of the tool that starts an agent, and a variable or a command that tells the lead that it runs in that tool.
 
 ## Install
 
@@ -170,6 +170,7 @@ Runs 15 to 17 tested the choice of agents in T3 Code:
 - Run 16, Pi lead. The message said that the test thread counts as the person who gave the task. No agents file existed. The lead listed the agents of T3 Code and asked which agent runs each role. The test thread answered "Research and coding on Claude Code. Review on Codex." The lead wrote the file. T3 Code then listed the coding helper on Claude Code, in its own worktree, and the reviewer on Codex.
 - Run 17, Claude Code lead. The agents file said `coding: pi` and `review: codex`. The lead asked no question, and T3 Code listed the coding helper on Pi and the reviewer on Codex. Then the test thread wrote "Change the agents of the helpers: the coding helper runs on Claude Code from now on." The lead changed that one line of the file and left the other lines as they were.
 - Runs 15 and 16 used the text before a small change to the question: the lead now asks in plain words, and it writes a model only if the user named one. Run 17 used the text after it.
+- After run 17, a review by GPT-6.2 Astra changed three points. A model that you name for the lead's own agent goes into the target of the helper. A change request changes only the roles that it names, as the lead of run 17 did. A request only to change the agents is handled before the rule for a small task, and outside T3 Code the lead writes no file. No run used the first and the third point.
 
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
 
