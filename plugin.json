@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "orchestrate",
+  "description": "A skill that tells a lead session how to run one task with research, coding and review helpers, in Claude Code, Codex or T3 Code.",
+  "author": {
+    "name": "Yao Bian",
+    "url": "https://github.com/wannaFlyKa"
+  },
+  "homepage": "https://github.com/wannaFlyKa/orchestrate",
+  "repository": "https://github.com/wannaFlyKa/orchestrate",
+  "license": "MIT",
+  "keywords": [
+    "orchestration",
+    "subagents",
+    "code-review",
+    "claude-code",
+    "codex",
+    "t3-code"
+  ]
+}
