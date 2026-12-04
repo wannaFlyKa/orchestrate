@@ -56,13 +56,13 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
 |---|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
-In T3 Code you can name the agent for a role, in your task or in your own agent rules. An example is "use Claude Code for the research and coding helpers, and Codex for the review". The lead then sets that agent as the target of the helper. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
+In T3 Code you can name the agent for a role, in your task or in your own agent rules. An example is "use Claude Code for the research and coding helpers, and Codex for the review". The lead then sets that agent as the target of the helper. This lets a small lead, such as Pi, hand the work to agents that have your full setup. A reviewer that you name must still be on a model of another vendor than the model of the lead. If it is not, the lead tells you and follows the table.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
@@ -178,7 +178,7 @@ After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The
 
 After run 12, the same review changed four more points. The worktree of a Pi coding helper starts from the commit that its brief names. The Pi reviewer gets the provider and the model of one row of `pi --list-models`, as the lead of run 12 already did. In T3 Code, a lead that does not find the agent that the table names for the review uses any agent that has a model of another vendor. The brief of a Pi helper in a new worktree holds the project rules that the helper needs, because Pi does not load some project files in a folder that is not trusted. Apart from the second point, no run used these points.
 
-Runs 13 and 14 used the text after these changes, with one more rule: in T3 Code you can name the agent for a role.
+Runs 13 and 14 used the text after these changes, with one more rule: in T3 Code you can name the agent for a role. After run 14, a review by GPT-6.2 Astra added two points to that rule. A research helper on a named agent starts through `delegate_task`. A named reviewer must still be on a model of another vendor. No run used these two points.
 
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
