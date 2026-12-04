@@ -65,7 +65,7 @@ Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task
 In T3 Code you choose the agent for each role. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
-- Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent. `default`, or no item, means the table above.
+- Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
 - The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
@@ -77,7 +77,7 @@ In T3 Code you choose the agent for each role. This lets a small lead, such as P
 - review: codex
 ```
 
-Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, the vendor rule comes first. A reviewer that you name runs on a model of another vendor than the model of the lead. If you named no model, the lead picks one on that agent. If that agent has no such model and T3 Code has one elsewhere, the lead tells you and follows the table.
+Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, the vendor rule comes first. A reviewer that you name runs on a model of another vendor than the model of the lead. If you named no model, the lead leaves the model to T3 Code when every model of that agent is from another vendor, and otherwise it picks such a model on that agent. If that agent has no such model and T3 Code has one elsewhere, the lead tells you and follows the table.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
@@ -171,7 +171,7 @@ Runs 15 to 17 tested the choice of agents in T3 Code:
 - Run 17, Claude Code lead. The agents file said `coding: pi` and `review: codex`. The lead asked no question, and T3 Code listed the coding helper on Pi and the reviewer on Codex. Then the test thread wrote "Change the agents of the helpers: the coding helper runs on Claude Code from now on." The lead changed that one line of the file and left the other lines as they were.
 - Run 21, Pi lead, with the agents file as a Markdown file. No file existed. The lead asked in plain words, and the test thread gave the same answer as in run 16. The lead wrote `t3-code.md` as a list with three items and no model. T3 Code listed the coding helper on Claude Code and the reviewer on Codex.
 - Run 22, Pi lead, with that file present. The lead asked no question and named no model in its calls. T3 Code listed the coding helper on Claude Code and the reviewer on Codex, each on the default model of T3 Code for that agent.
-- Runs 15 to 17 used a plain text file, `t3-code.txt`, with the same content and no list marks.
+- Runs 16 and 17 used a plain text file, `t3-code.txt`, with one role on each line and no list marks. That name was never released.
 - Runs 15 and 16 used the text before a small change to the question: the lead now asks in plain words, and it writes a model only if the user named one. Run 17 used the text after it.
 - After run 17, a review by GPT-6.2 Astra changed three points. A model that you name for the lead's own agent goes into the target of the helper. A change request changes only the roles that it names, as the lead of run 17 did. A request only to change the agents is handled before the rule for a small task, and outside T3 Code the lead writes no file. No run used the first and the third point. A second round added three points: the lead offers only agents that can run a helper, a change request that comes with other work is handled first, and the order for a role is the task, then the rules, then the file, then the table. No run used these points.
 
