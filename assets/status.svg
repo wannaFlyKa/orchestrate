@@ -118,16 +118,20 @@
     </g>
   </g>
 
-  <!-- Status strip. Update the four texts and the three dot colours when the status changes. -->
+  <!-- Status strip. Update the five texts and the four dot colours when the status changes. -->
   <g id="status">
     <rect x="444" y="452" width="476" height="160" rx="14" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
     <text x="466" y="486" font-size="20" font-weight="700">Status</text>
     <text id="status-version" x="898" y="486" font-size="18" text-anchor="end" fill="#57606a">Version 1</text>
-    <circle id="dot-t3code" cx="476" cy="514" r="8" fill="#1a7f37"/>
-    <text id="status-t3code" x="496" y="520" font-size="18">T3 Code: tested</text>
-    <circle id="dot-claude-code" cx="476" cy="546" r="8" fill="#8c959f"/>
-    <text id="status-claude-code" x="496" y="552" font-size="18">Claude Code alone: not tested</text>
-    <circle id="dot-codex" cx="476" cy="578" r="8" fill="#8c959f"/>
-    <text id="status-codex" x="496" y="584" font-size="18">Codex alone: not tested</text>
+    <g font-size="18">
+      <circle id="dot-t3code" cx="476" cy="509" r="8" fill="#1a7f37"/>
+      <text id="status-t3code" x="496" y="515">T3 Code: tested</text>
+      <circle id="dot-pi" cx="476" cy="535" r="8" fill="#1a7f37"/>
+      <text id="status-pi" x="496" y="541">Pi alone: tested</text>
+      <circle id="dot-claude-code" cx="476" cy="561" r="8" fill="#8c959f"/>
+      <text id="status-claude-code" x="496" y="567">Claude Code alone: not tested</text>
+      <circle id="dot-codex" cx="476" cy="587" r="8" fill="#8c959f"/>
+      <text id="status-codex" x="496" y="593">Codex alone: not tested</text>
+    </g>
   </g>
 </svg>

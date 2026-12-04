@@ -2,9 +2,9 @@
 
 # orchestrate
 
-A skill that tells a lead session how to run one task with helpers. The lead is your agent session in Claude Code, Codex or T3 Code. It gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file. There is no other code.
+A skill that tells a lead session how to run one task with helpers. The lead is your agent session in Claude Code, Codex, Pi or T3 Code. It gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file. There is no other code.
 
-Status: version 1. It was tested in T3 Code 0.1.13 with Claude Code as the lead. Claude Code alone and Codex alone are not tested as the lead.
+Status: version 1. It was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Pi alone. Claude Code alone and Codex alone are not tested as the lead.
 
 ## When to use it
 
@@ -52,13 +52,15 @@ The skill file holds the detail: [skills/orchestrate/SKILL.md](skills/orchestrat
 
 ## Hosts
 
-The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Code](https://github.com/pingdotgg/t3code). With no value, the lead is in Claude Code alone if it has the `Agent` tool, and in Codex alone if it has `spawn_agent`.
+The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Code](https://github.com/pingdotgg/t3code). With no value, the lead is in Claude Code alone if it has the `Agent` tool, and in Codex alone if it has `spawn_agent`. It is in [Pi](https://github.com/earendil-works/pi) alone if `printenv PI_CODING_AGENT` prints `true`.
 
-| Action | T3 Code | Claude Code alone | Codex alone |
-|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent` | `Agent` | `spawn_agent` with no history, then `wait_agent` |
-| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` |
-| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead is a Codex session, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. |
+| Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
+|---|---|---|---|---|
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process |
+| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process in a new git worktree |
+| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. Otherwise on the lead's own model. |
+
+Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code, and through the `pi` command outside it. A helper that the table gives no target runs on the same agent and model as the lead.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
@@ -90,25 +92,35 @@ codex plugin marketplace add wannaFlyKa/orchestrate
 codex plugin add orchestrate@orchestrate
 ```
 
+Pi:
+
+```sh
+pi install git:github.com/wannaFlyKa/orchestrate
+```
+
+Pi takes the skill from the `skills/` folder of the package. It needs no other file.
+
 Without a plugin, copy the skill folder:
 
 ```sh
 git clone https://github.com/wannaFlyKa/orchestrate
 mkdir -p ~/.claude/skills && cp -r orchestrate/skills/orchestrate ~/.claude/skills/   # Claude Code
-mkdir -p ~/.agents/skills && cp -r orchestrate/skills/orchestrate ~/.agents/skills/   # Codex
+mkdir -p ~/.agents/skills && cp -r orchestrate/skills/orchestrate ~/.agents/skills/   # Codex and Pi
 ```
 
 Then start a new session or a new thread, so that the agent sees the skill.
 
-As a Claude Code plugin the skill is named `orchestrate:orchestrate`. As a copied folder it is `orchestrate`.
+As a Claude Code plugin the skill is named `orchestrate:orchestrate`. As a copied folder it is `orchestrate`. In Pi it is `orchestrate`, and `/skill:orchestrate` loads it.
+
+Install the skill for your user, as above, and not as a copy inside a project. Pi does not load a skill from a project folder that you did not trust. This also holds for a Pi thread in T3 Code. To use the skill for one run with no install, start Pi with `pi --skill orchestrate/skills/orchestrate`.
 
 ## What was tested
 
-Version 1 was tested on 2026-12-04, with Claude Code 2.1.334 as the lead on T3 Code 0.1.13. Codex CLI was 0.171.0.
+Version 1 was tested on 2026-12-04 on T3 Code 0.1.13, with Claude Code 2.1.334, Codex CLI 0.171.0 and Pi 1.8.0.
 
-Each run was one new T3 Code thread in its own scratch git repository with no remote. The repository held a small Python tool, its tests and a copy of the skill. A test thread started each run with a message that named the skill and gave one task. No person typed a message. The lead ran on Claude Fable 5.2.
+Each run had its own scratch git repository with no remote. The repository held a small Python tool, its tests and a copy of the skill. Each run got one message that named the skill and gave one task. In the runs with helpers the message asked for a coding helper and a reviewer, although the task was small. It also said to open no pull request, because the repository had no remote. A test thread or a shell command sent each message, and no person typed one.
 
-Runs 5 to 7 used the final text of the skill. The message asked for a coding helper and a reviewer, although the task was small. It also said to open no pull request, because the repository had no remote. The coding helper ran on Claude Fable 5.2 and the reviewer on GPT-6.2 Astra. In each of the three runs:
+Runs 5 to 7 and run 11 had Claude Code as the lead, in a new T3 Code thread. The lead and the coding helper ran on Claude Fable 5.2, and the reviewer on GPT-6.2 Astra. In each of the four runs:
 
 - Host: the lead loaded the skill, and its first command was `printenv T3CODE_THREAD_ID`. It looked up the T3 Code tools by name and called `mcp__t3-code__orchestrator_capabilities` once.
 - Coding helper: the lead started it through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". T3 Code gave the helper its own worktree and its own branch. `git worktree list` in the scratch repository showed that worktree. The helper's commit was on that branch, and `main` did not change.
@@ -120,7 +132,16 @@ What differed between these runs:
 
 - Run 5 added a flag and run 6 fixed a bug. In both, the reviewer returned `DONE` with no findings, and there was one review round.
 - Run 7 added an option. The first reviewer returned `DONE_WITH_CONCERNS` with one bug. The lead fixed the bug itself and committed the fix on the helper's branch. Then it started a second reviewer on Codex, with the title "Review 2:", which returned `DONE`. The lead used 2 of the 3 rounds.
+- Run 11 added the same option as run 7, with the skill text that has the Pi column. The reviewer returned `DONE` with no findings, and there was one review round.
 - The test message came from a test thread and not from a person. The leads noted this, and they used helpers because the message asked for them.
+
+Runs 8 to 10 had Pi as the lead:
+
+- Run 8, in T3 Code, on Claude Fable 5.2. The coding helper started through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". It ran on Pi with the model of the lead, in its own worktree and branch. The reviewer started with role "review" and Codex as the target, and T3 Code listed its thread on Codex with GPT-6.2 Astra. It returned `DONE`.
+- Run 9, in T3 Code, on GPT-6.2 Astra. The lead read its own model with `printenv PI_PROVIDER PI_MODEL`. The coding helper ran in its own worktree. The lead's call for the reviewer named Claude as the target, with Claude Sonnet 5.5, and that reviewer returned `DONE`. The lead took the helper's commit onto a task branch in its own checkout before the review.
+- In runs 8 and 9, Pi did not load the skill from the scratch repository, because the folder was not trusted. T3 Code showed a notice that said so. Each lead found the skill file in the folder and read it.
+- Run 10, Pi alone, outside T3 Code, on Claude Fable 5.2. The skill was loaded with `pi --skill`. `printenv T3CODE_THREAD_ID` printed nothing. The lead made a worktree with `git worktree add` on a new branch and ran the coding helper there with `pi -p --no-session`. The helper made one commit on that branch. The lead ran the reviewer with `pi -p --no-session --no-mcp --tools read,grep,find,ls` and a GPT model that it took from `pi --list-models`. The reviewer returned `DONE`. The brief and result files were outside the repository, with names such as `review-1-brief.md`.
+- In all three runs `main` did not change, nothing was merged, and the final report had one line for each helper.
 
 Runs 1 to 4 used the first text of the skill, before the review of this repository:
 
@@ -133,9 +154,11 @@ Checks outside these runs:
 - The review command of the "Claude Code alone" column ran once from a shell, on a test diff with two planted problems: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. The answer started with a status word and named both problems.
 - The review command of the "Codex alone" column ran once in the same way: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. The answer started with a status word and named both problems. Asked for its tools, that session listed only `Read`.
 - A Codex CLI session with no T3 Code listed the parameters of its `spawn_agent` tool. `fork_turns` has the default "all", which gives the helper the history of the lead, and `task_name` is required. The public Codex source at the tag of version 0.171.0 has this form, and an older form with `fork_context`, which gives no history when it is left out.
+- Pi, started with this repository as a package for one run, listed the skill `orchestrate` from the `skills/` folder.
+- The Pi review command ran once from a shell on the same test diff, on a GPT model. The answer started with a status word and named both problems. Asked for its tools, that session listed only `read`, `grep`, `find` and `ls`.
 - `claude plugin validate` passed on this repository with warnings, among them that the plugin has no icon.
 
-GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The skill changed in these points:
+GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The skill changed in these points before run 5:
 
 - A Codex helper starts with no history and with a `task_name` that holds its role. A Claude Code helper is never a fork.
 - The review diff goes from the start commit to the last commit of the change. The lead commits each fix, brings the commits of all coding helpers onto one branch, and finishes on the branch of the reviewed commit. It switches to a new task branch before it commits anything itself.
@@ -145,13 +168,15 @@ GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The 
 - A small task gets helpers when the user asks for them.
 - The `claude` review command got the flags `--restricted` and `--strict-mcp-config`.
 
+Pi came after run 7. The skill got the "Pi alone" column, the research helper through `delegate_task` for an agent with no subagent tool, and the rule that a lead on a model from OpenAI sends the review to Claude. Runs 8 to 11 used this text.
+
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
 ## What was not tested
 
 - Claude Code alone as the lead, and Codex alone as the lead. Only the review commands of those two columns were run.
 - A lead on Codex, or on another agent, inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
-- A research helper. No run needed one.
+- A research helper, on any host. No run needed one.
 - The stop after round 3.
 - The statuses `BLOCKED` and `NEEDS_CONTEXT`. No helper returned one.
 - The finish step: the project's own review skill, and a draft pull request.
@@ -164,7 +189,9 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A large task. Every test task was small.
 - A message typed by a person. A test thread sent each message.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
-- Any install of the plugin.
+- Any install of the plugin, also `pi install`. The skill reached Pi through `pi --skill`, through a package load for one run, or as a file that the lead read.
+- A Pi thread in T3 Code that gets the skill from Pi itself, after an install for the user.
+- A lead on a model that is not from Anthropic or OpenAI.
 
 ## License
 
