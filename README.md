@@ -56,9 +56,9 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
 |---|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process |
-| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process in a new git worktree |
-| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. Otherwise on the lead's own model. |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
+| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
+| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code, and through the `pi` command outside it. A helper that the table gives no target runs on the same agent and model as the lead.
 
@@ -170,12 +170,14 @@ GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The 
 
 Pi came after run 7. The skill got the "Pi alone" column, the research helper through `delegate_task` for an agent with no subagent tool, and the rule that a lead on a model from OpenAI sends the review to Claude. Runs 8 to 11 used this text.
 
+After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process runs on Pi's saved default model and not on the model of the lead. A shell run showed both cases. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. No run used these two points.
+
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
 ## What was not tested
 
 - Claude Code alone as the lead, and Codex alone as the lead. Only the review commands of those two columns were run.
-- A lead on Codex, or on another agent, inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
+- A lead on Codex or on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
 - A research helper, on any host. No run needed one.
 - The stop after round 3.
 - The statuses `BLOCKED` and `NEEDS_CONTEXT`. No helper returned one.
@@ -187,11 +189,12 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A helper that uses the subagent tool of its own agent. Only the threads that T3 Code lists were checked.
 - A context compaction in the middle of a run.
 - A large task. Every test task was small.
-- A message typed by a person. A test thread sent each message.
+- A message typed by a person.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
 - Any install of the plugin, also `pi install`. The skill reached Pi through `pi --skill`, through a package load for one run, or as a file that the lead read.
 - A Pi thread in T3 Code that gets the skill from Pi itself, after an install for the user.
 - A lead on a model that is not from Anthropic or OpenAI.
+- A Pi lead on a model that is not Pi's saved default, and a Pi lead with no model of another vendor in Pi.
 
 ## License
 
