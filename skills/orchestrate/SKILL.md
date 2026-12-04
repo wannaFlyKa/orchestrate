@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Guides a lead session that runs one task with helper agents in Claude Code, Codex, Pi or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, or to use helpers or subagents. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them.
+description: Guides a lead session that runs one task with helper agents in Claude Code, Codex, Pi or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, to use helpers or subagents, or to change the agents of the helpers. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them.
 ---
 # Orchestrate
 
@@ -17,7 +17,7 @@ You are the lead of one task with helpers. These limits hold at every moment. Af
 
 ## Steps
 1. Find the host. Run `printenv T3CODE_THREAD_ID`. A value means T3 Code. No value means Claude Code alone, Codex alone or Pi alone.
-2. Decide. Apply hard limit 3. If the task stays with you, do it and start no helper. Otherwise write the spec: what the user asked for, and the checks that prove it is done.
+2. Decide. Apply hard limit 3. If the task stays with you, do it and start no helper. Otherwise write the spec: what the user asked for, and the checks that prove it is done. In T3 Code, then do what "Agents in T3 Code" says.
 3. Research, only when you lack a fact. Start a research helper. A task that only asks a question ends here: go to step 8. A task that only asks for a review of an existing change does step 5 on the diff that the user names, changes nothing, and then goes to step 8.
 4. Code. If you must commit, or if the coding helper will share your checkout, switch to a new task branch first. Note the start commit. A worktree starts from a commit, and uncommitted edits stay out. Commit what the helper needs, put the commit hash in the brief, and tell the helper to start from that commit. Then start a coding helper. Coding helpers that share one checkout run one at a time. Bring the commits of all coding helpers onto one branch before the review.
 5. Review. Start a new reviewer with the spec and the full diff from the start commit to the last commit of the change, and nothing else. Tell it nothing about your work or about what earlier rounds found. The round number in its title is your counter.
@@ -45,6 +45,12 @@ Trust your actual tool list over this table.
 - Pi: `printenv PI_PROVIDER PI_MODEL` prints your own model. A new `pi -p` process without `--provider` and `--model` runs on the model that Pi picks at its start, which can differ from yours. In a new worktree it also does not load the project files that Pi loads only in a trusted folder, so put the project rules that the helper needs into the brief.
 - If the reviewer of the other vendor fails before it answers, check your own call first, such as the path of the brief file. If that reviewer itself cannot run, tell the user the error and use another vendor that the host offers. Use a new helper on your own model only when no other vendor is left. Name the error in the final report.
 - A reviewer on your own model: set your own model in the call if the tool has a model parameter.
+
+## Agents in T3 Code
+The user chooses the agent of each role once. The choice is in `~/.config/orchestrate/t3-code.txt`, with one line for a role, such as `coding: <providerInstanceId>`, `coding: <providerInstanceId> <model>` or `review: default`.
+- Before the first helper, read the file with `cat`. A line counts as the user's words for that role. `default`, or no line, means the table.
+- If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model only if the user named one, then go on. If no person can answer, use the table and write no file.
+- If the user asks to change the agents, write the file again from their words, and ask for what they left out. Words in the task come before the file.
 
 ## Brief
 The roles are research, coding and review. A role is a brief, not an agent type. Create no custom agent type.

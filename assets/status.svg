@@ -128,10 +128,10 @@
       <text id="status-t3code" x="496" y="515">T3 Code: tested</text>
       <circle id="dot-pi" cx="476" cy="535" r="8" fill="#1a7f37"/>
       <text id="status-pi" x="496" y="541">Pi alone: tested</text>
-      <circle id="dot-claude-code" cx="476" cy="561" r="8" fill="#8c959f"/>
-      <text id="status-claude-code" x="496" y="567">Claude Code alone: not tested</text>
-      <circle id="dot-codex" cx="476" cy="587" r="8" fill="#8c959f"/>
-      <text id="status-codex" x="496" y="593">Codex alone: not tested</text>
+      <circle id="dot-claude-code" cx="476" cy="561" r="8" fill="#1a7f37"/>
+      <text id="status-claude-code" x="496" y="567">Claude Code alone: tested</text>
+      <circle id="dot-codex" cx="476" cy="587" r="8" fill="#1a7f37"/>
+      <text id="status-codex" x="496" y="593">Codex alone: tested</text>
     </g>
   </g>
 </svg>
