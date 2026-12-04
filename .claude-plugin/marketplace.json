@@ -3,7 +3,7 @@
   "owner": {
     "name": "Yao Bian"
   },
-  "description": "The orchestrate plugin, published from its own repository.",
+  "description": "The orchestrate plugin, in its own repository.",
   "plugins": [
     {
       "name": "orchestrate",

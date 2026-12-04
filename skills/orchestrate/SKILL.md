@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Guides a lead session that runs one task with helper agents in Claude Code, Codex or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, or to use helpers or subagents. A small task that one session can finish in a few edits gets no helpers.
+description: Guides a lead session that runs one task with helper agents in Claude Code, Codex or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, or to use helpers or subagents. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them.
 ---
 # Orchestrate
 
@@ -18,11 +18,11 @@ You are the lead of one task with helpers. These limits hold at every moment. Af
 ## Steps
 1. Find the host. Run `printenv T3CODE_THREAD_ID`. A value means T3 Code. No value means Claude Code alone or Codex alone.
 2. Decide. Apply hard limit 3. If the task stays with you, do it and start no helper. Otherwise write the spec: what the user asked for, and the checks that prove it is done.
-3. Research, only when you lack a fact. Start a research helper. A task that changes no file ends after the research: go to step 8.
-4. Code. Note the start commit. A worktree starts from a commit, and uncommitted edits stay out. Commit what the helper needs, put the commit hash in the brief, and tell the helper to start from that commit. Then start a coding helper. Coding helpers that share one checkout run one at a time.
+3. Research, only when you lack a fact. Start a research helper. A task that only asks a question ends here: go to step 8. A task that only asks for a review of an existing change goes to step 5.
+4. Code. Note the start commit. If the coding helper will share your checkout, switch to a new task branch first. A worktree starts from a commit, and uncommitted edits stay out. Commit what the helper needs, put the commit hash in the brief, and tell the helper to start from that commit. Then start a coding helper. Coding helpers that share one checkout run one at a time. Bring the commits of all coding helpers onto one branch before the review.
 5. Review. Start a new reviewer with the spec and the full diff from the start commit to the last commit of the change, and nothing else. Tell it nothing about your work or about what earlier rounds found. The round number in its title is your counter.
-6. Fix. Check each finding in the code. If no finding needs a fix, go to step 7. If this was round 3, stop: start no round 4, skip step 7 and go to step 8. Otherwise fix those findings in the checkout that holds the change, yourself or with a coding helper whose brief names the last commit hash. Then do step 5 again with the next round number.
-7. Finish, on the branch that holds the reviewed commit. Use the project's own review skill when one exists. Otherwise open a draft pull request. Never merge.
+6. Fix. Check each finding in the code. If no finding needs a fix, go to step 7. If this was round 3, stop: start no round 4, skip step 7 and go to step 8. Otherwise fix those findings in the checkout that holds the change, yourself or with a coding helper whose brief names the last commit hash, and commit the fix. Then do step 5 again with the next round number.
+7. Finish, on the branch that holds the reviewed commit. Check that the change you hand over is the diff that the reviewer saw. Use the project's own review skill when one exists. Otherwise open a draft pull request. Never merge.
 8. Give the final report.
 
 For each helper, use the tool that the host table names. When a helper returns, read its status word first and do what "Status" says.
@@ -30,17 +30,18 @@ For each helper, use the tool that the host table names. When a helper returns, 
 ## Host table
 | Action | T3 Code (`T3CODE_THREAD_ID` has a value) | Claude Code alone (no value, you have `Agent`) | Codex alone (no value, you have `spawn_agent`) |
 |---|---|---|---|
-| Research helper | native subagent, the subagent tool of your own agent: `Agent` in Claude Code, `spawn_agent` in Codex as in the last column | `Agent` | `spawn_agent` with `fork_turns` "none", then `wait_agent` for the result |
-| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with `isolation` "worktree" | `spawn_agent` with `fork_turns` "none", then `wait_agent` for the result |
-| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. If you are a Codex session, target Claude. | If `command -v codex` prints a path: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. Only if it prints nothing: a new `Agent` helper. | If `command -v claude` prints a path: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. Only if it prints nothing: a new `spawn_agent` helper with `fork_turns` "none". |
+| Research helper | native subagent, the subagent tool of your own agent: `Agent` in Claude Code, `spawn_agent` in Codex as in the last column | `Agent` | `spawn_agent` with no history, then `wait_agent` for the result |
+| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with `isolation` "worktree" | `spawn_agent` with no history, then `wait_agent` for the result |
+| Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. If you are a Codex session, target Claude. | If `command -v codex` prints a path: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. Only if it prints nothing: a new `Agent` helper. | If `command -v claude` prints a path: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. Only if it prints nothing: a new `spawn_agent` helper with no history. |
 
 Trust your actual tool list over this table.
 
 - T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` and `model` for `target` from its answer. If the answer lists no other vendor, leave `target` out.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
-- Codex: without `fork_turns` "none", `spawn_agent` gives the helper your whole history.
+- Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
+- Claude Code: never start a helper as a fork (`subagent_type` "fork"). A fork gets your whole history.
 - Command line reviewer: `<brief-file>` holds the review brief. `<repo>` is the checkout that holds the change. Run `claude -p` in it. `codex exec` writes its answer to `<result-file>`, and `claude -p` prints its answer. Keep both files outside the repo, and name them by role and round, such as `review-1-brief.md`.
-- If the reviewer of the other vendor fails before it answers, check your own call first, such as the path of the brief file. If the reviewer itself cannot run, tell the user the error, use a new helper on your own model, and name the error in the final report.
+- If the reviewer of the other vendor fails before it answers, check your own call first, such as the path of the brief file. If that reviewer itself cannot run, tell the user the error and use another vendor that the host offers. Use a new helper on your own model only when no other vendor is left. Name the error in the final report.
 
 ## Brief
 The roles are research, coding and review. A role is a brief, not an agent type. Create no custom agent type.
@@ -51,7 +52,7 @@ The helper sees only the brief, not your history. Every brief has five parts:
 - Do not: "Start no helpers of your own." Then the limits of this task. For a reviewer: "Change no file."
 - Return: the first line is one status word: DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT. Then the result in the format that you name. A reviewer returns DONE for no findings, and DONE_WITH_CONCERNS with the findings. A coding helper commits its work, and also returns the commit hash and the path of its checkout.
 
-Start the title of each helper with its role: "Research:", "Coding:" or "Review 1:" (with the round number), then the task in a few words. Put the title in `title` for `mcp__t3-code__delegate_task` and in `description` for `Agent`. For `spawn_agent`, use a `task_name` such as `review_1_json_flag`. With every tool, also put the title on the first line of the brief, and use it when you tell the user that the helper started.
+Start the title of each helper with its role: "Research:", "Coding:" or "Review 1:" (with the round number), then the task in a few words. Put the title in `title` for `mcp__t3-code__delegate_task` and in `description` for `Agent`. For `spawn_agent`, use a `task_name` such as `review_1_json_flag` if the tool has that parameter. With every tool, also put the title on the first line of the brief, and use it when you tell the user that the helper started.
 
 ## Status
 - DONE: go to the next step.

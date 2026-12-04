@@ -4,7 +4,7 @@
 
 A skill that tells a lead session how to run one task with helpers. The lead is your agent session in Claude Code, Codex or T3 Code. It gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file. There is no other code.
 
-Status: version 1. It was tested in T3 Code 0.1.13 with Claude Code as the lead. Claude Code alone and Codex alone are not tested as the lead.
+Status: version 1. Its first text was tested in T3 Code 0.1.13 with Claude Code as the lead. The text changed after a review, and the runs were not repeated with the changed text. Claude Code alone and Codex alone are not tested as the lead.
 
 ## When to use it
 
@@ -37,7 +37,7 @@ The first line of each answer is one status word:
 
 Review: each round has a new reviewer. The reviewer gets the spec and the diff, and nothing else. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. There are at most 3 rounds. After round 3 the lead stops and reports what is still open.
 
-Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that changes no file has no coding, no review and no finish step. It ends with the research and the final report.
+Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change starts at the review.
 
 You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the round number. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
 
@@ -56,15 +56,17 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone |
 |---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent` | `Agent` | `spawn_agent` with `fork_turns` "none", then `wait_agent` |
-| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with `fork_turns` "none", then `wait_agent` |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent` | `Agent` | `spawn_agent` with no history, then `wait_agent` |
+| Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead is a Codex session, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. |
+
+In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. In Claude Code, a helper is never a fork, for the same reason.
 
 Tool names change. The skill tells the lead to trust its actual tool list over this table.
 
 ## Install
 
-No install was tested. The commands below take the plugin from GitHub, so they need access to that repository.
+No install was tested. The commands below take the plugin from GitHub, so they work only when the repository is there.
 
 Claude Code:
 
@@ -124,15 +126,15 @@ Checks outside these runs:
 - `printenv T3CODE_THREAD_ID` printed a value in a Claude Code thread, in a Codex child and in a Kiro child that T3 Code started.
 - The review command of the "Claude Code alone" column ran once from a shell, on a test diff with two planted problems: `codex exec -s read-only --ephemeral -C <repo> -o <result-file> - < <brief-file>`. The answer started with a status word and named both problems.
 - The review command of the "Codex alone" column ran once in the same way: `claude -p --restricted --strict-mcp-config --tools "Read" < <brief-file>`. The answer started with a status word and named both problems. Asked for its tools, that session listed only `Read`.
-- A Codex CLI session with no T3 Code listed the parameters of its `spawn_agent` tool. `fork_turns` has the default "all", which gives the helper the history of the lead, and `task_name` is required. The public Codex source at the tag of version 0.171.0 says the same.
+- A Codex CLI session with no T3 Code listed the parameters of its `spawn_agent` tool. `fork_turns` has the default "all", which gives the helper the history of the lead, and `task_name` is required. The public Codex source at the tag of version 0.171.0 has this form, and an older form with `fork_context`, which gives no history when it is left out.
 - `claude plugin validate` passed on this repository with warnings, among them that the plugin has no icon.
 
 Runs 1 to 4 used the first text of the skill. A review of this repository by GPT-6.2 Astra came after them, and the skill changed in these points:
 
-- A Codex helper starts with `fork_turns` "none" and a `task_name` that holds its role.
-- The review diff goes from the start commit to the last commit of the change, and the finish step uses the branch of the reviewed commit.
-- A task that changes no file ends after the research.
-- Every review brief counts as a round. The lead uses a reviewer on its own model only when the other vendor's reviewer itself cannot run.
+- A Codex helper starts with no history and with a `task_name` that holds its role. A Claude Code helper is never a fork.
+- The review diff goes from the start commit to the last commit of the change. The lead commits each fix, brings the commits of all coding helpers onto one branch, and finishes on the branch of the reviewed commit.
+- A task that only asks a question ends after the research. A task that only asks for a review starts at the review.
+- Every review brief counts as a round. When the reviewer of the other vendor cannot run, the lead uses another vendor first, and its own model only when no other vendor is left.
 - The lead goes to the finish when no finding needs a fix, as the lead did in run 3.
 - A small task gets helpers when the user asks for them in their own words, as the leads did in runs 1 to 3.
 - The `claude` review command got the flags `--restricted` and `--strict-mcp-config`.
