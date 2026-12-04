@@ -232,7 +232,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A task that only asks a question, and a task that only asks for a review.
 - More than one coding helper, and a commit by the lead before the coding helper starts.
 - A small task with no request for helpers, with the final text. Run 4 used the first text.
-- A helper that uses the subagent tool of its own agent. Only the threads that T3 Code lists were checked.
+- Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked.
 - A context compaction in the middle of a run.
 - A large task. Every test task was small.
 - A message typed by a person.
