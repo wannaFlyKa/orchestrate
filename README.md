@@ -60,11 +60,11 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
-Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code, and through the `pi` command outside it. A helper that the table gives no target runs on the same agent and model as the lead.
+Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
-When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
+When T3 Code has no Codex or Claude agent, the lead uses any agent there that has a model of another vendor. When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
 
 Tool names change. The skill tells the lead to trust its actual tool list over this table.
 
@@ -171,7 +171,9 @@ GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The 
 
 Pi came after run 7. The skill got the "Pi alone" column, the research helper through `delegate_task` for an agent with no subagent tool, and the rule that a lead on a model from OpenAI sends the review to Claude. Runs 8 to 11 used this text.
 
-After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process runs on Pi's saved default model and not on the model of the lead. A shell run showed both cases. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. Run 12 used the first point. No run used the second point, because Pi had a GPT model in every run.
+After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process picks its model at its start, and that model can differ from the model of the lead. In a shell run on the test machine it took Pi's saved default model. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. Run 12 used the first point. No run used the second point, because Pi had a GPT model in every run.
+
+After run 12, the same review changed three more points. The worktree of a Pi coding helper starts from the commit that its brief names. The Pi reviewer gets the provider and the model of one row of `pi --list-models`, as the lead of run 12 already did. In T3 Code, a lead with no Codex or Claude agent uses any agent that has a model of another vendor. No run used the first and the third of these points.
 
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
