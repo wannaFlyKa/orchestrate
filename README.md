@@ -62,6 +62,8 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
+In T3 Code you can name the agent for a role, in your task or in your own agent rules. An example is "use Claude Code for the research and coding helpers, and Codex for the review". The lead then sets that agent as the target of the helper. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
+
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
 When T3 Code does not have the agent that the table names for the review, the lead uses any agent there that has a model of another vendor. When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
@@ -135,14 +137,15 @@ What differed between these runs:
 - Run 11 added the same option as run 7, with the skill text that has the Pi column. The reviewer returned `DONE` with no findings, and there was one review round.
 - The test message came from a test thread and not from a person. The leads noted this, and they used helpers because the message asked for them.
 
-Runs 8 to 10 and run 12 had Pi as the lead:
+Runs 8 to 10 and runs 12 to 14 had Pi as the lead:
 
 - Run 8, in T3 Code, on Claude Fable 5.2. The coding helper started through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". It ran on Pi with the model of the lead, in its own worktree and branch. The reviewer started with role "review" and Codex as the target, and T3 Code listed its thread on Codex with GPT-6.2 Astra. It returned `DONE`.
 - Run 9, in T3 Code, on GPT-6.2 Astra. The lead read its own model with `printenv PI_PROVIDER PI_MODEL`. The coding helper ran in its own worktree. The lead's call for the reviewer named Claude as the target, with Claude Sonnet 5.5, and that reviewer returned `DONE`. The lead took the helper's commit onto a task branch in its own checkout before the review.
 - In runs 8 and 9, Pi did not load the skill from the scratch repository, because the folder was not trusted. T3 Code showed a notice that said so. Each lead found the skill file in the folder and read it.
 - Run 10, Pi alone, outside T3 Code, on Claude Fable 5.2. The skill was loaded with `pi --skill`. `printenv T3CODE_THREAD_ID` printed nothing. The lead made a worktree with `git worktree add` on a new branch and ran the coding helper there with `pi -p --no-session`. The helper made one commit on that branch. The lead ran the reviewer with `pi -p --no-session --no-mcp --tools read,grep,find,ls` and a GPT model that it took from `pi --list-models`. The reviewer returned `DONE`. The brief and result files were outside the repository, with names such as `review-1-brief.md`.
 - Run 12, Pi alone, outside T3 Code, on Claude Sonnet 5.5, which was not Pi's saved default model. The lead made a worktree with `git worktree add` and ran the coding helper there with `pi -p --no-session --provider "$PI_PROVIDER" --model "$PI_MODEL"`. It took the helper's commit onto a task branch in its own checkout. Then it ran the reviewer with the read tools on a GPT model from `pi --list-models`. The reviewer returned `DONE`.
-- In all four runs `main` did not change, nothing was merged, and the final report had one line for each helper.
+- Runs 13 and 14, in T3 Code, on Claude Fable 5.2, with the rule that you can name the agent for a role. In run 13 the message said to use Claude Code for the coding helper and Codex for the review. In run 14 a file `AGENTS.md` in the scratch repository said the same, and the message did not. In both runs T3 Code listed the thread of the coding helper on Claude Code, with its own worktree and branch, and the thread of the reviewer on Codex with GPT-6.2 Astra. Both messages named the skill file, because Pi does not load a skill from a folder that is not trusted.
+- In all six runs `main` did not change, nothing was merged, and the final report had one line for each helper.
 
 Runs 1 to 4 used the first text of the skill, before the review of this repository:
 
@@ -175,6 +178,8 @@ After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The
 
 After run 12, the same review changed four more points. The worktree of a Pi coding helper starts from the commit that its brief names. The Pi reviewer gets the provider and the model of one row of `pi --list-models`, as the lead of run 12 already did. In T3 Code, a lead that does not find the agent that the table names for the review uses any agent that has a model of another vendor. The brief of a Pi helper in a new worktree holds the project rules that the helper needs, because Pi does not load some project files in a folder that is not trusted. Apart from the second point, no run used these points.
 
+Runs 13 and 14 used the text after these changes, with one more rule: in T3 Code you can name the agent for a role.
+
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
 ## What was not tested
@@ -198,6 +203,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A Pi thread in T3 Code that gets the skill from Pi itself, after an install for the user.
 - A lead on a model that is not from Anthropic or OpenAI.
 - A Pi lead with no model of another vendor in Pi.
+- Pi's own rules file for the user as the place that names the agents. Run 14 used a file in the repository.
 
 ## License
 

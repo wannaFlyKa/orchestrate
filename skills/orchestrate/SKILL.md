@@ -37,6 +37,7 @@ For each helper, use the tool that the host table names. When a helper returns, 
 Trust your actual tool list over this table.
 
 - T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` and `model` for `target` from its answer. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
+- T3 Code: a helper with no `target` runs on your own agent and model. If the user or their rules name an agent or a model for a role, such as "coding helpers on Claude Code", set `target` to it for that role.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
 - Claude Code: never start a helper as a fork (`subagent_type` "fork"). A fork gets your whole history.
