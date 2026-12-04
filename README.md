@@ -4,7 +4,7 @@
 
 A skill that tells a lead session how to run one task with helpers. The lead is your agent session in Claude Code, Codex or T3 Code. It gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file. There is no other code.
 
-Status: version 1. Its first text was tested in T3 Code 0.1.13 with Claude Code as the lead. The text changed after a review, and the runs were not repeated with the changed text. Claude Code alone and Codex alone are not tested as the lead.
+Status: version 1. It was tested in T3 Code 0.1.13 with Claude Code as the lead. Claude Code alone and Codex alone are not tested as the lead.
 
 ## When to use it
 
@@ -37,7 +37,7 @@ The first line of each answer is one status word:
 
 Review: each round has a new reviewer. The reviewer gets the spec and the diff, and nothing else. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. There are at most 3 rounds. After round 3 the lead stops and reports what is still open.
 
-Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change starts at the review.
+Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change gets the review and the final report. The lead changes nothing.
 
 You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the round number. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
 
@@ -60,7 +60,9 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead is a Codex session, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. |
 
-In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. In Claude Code, a helper is never a fork, for the same reason.
+In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
+
+When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
 
 Tool names change. The skill tells the lead to trust its actual tool list over this table.
 
@@ -106,20 +108,24 @@ Version 1 was tested on 2026-12-04, with Claude Code 2.1.334 as the lead on T3 C
 
 Each run was one new T3 Code thread in its own scratch git repository with no remote. The repository held a small Python tool, its tests and a copy of the skill. A test thread started each run with a message that named the skill and gave one task. No person typed a message. The lead ran on Claude Fable 5.2.
 
-Runs 1 to 3, with helpers. The message asked for a coding helper and a reviewer, although the task was small. It also said to open no pull request, because the repository had no remote. The coding helper ran on Claude Fable 5.2 and the reviewer on GPT-6.2 Astra. In each of the three runs:
+Runs 5 to 7 used the final text of the skill. The message asked for a coding helper and a reviewer, although the task was small. It also said to open no pull request, because the repository had no remote. The coding helper ran on Claude Fable 5.2 and the reviewer on GPT-6.2 Astra. In each of the three runs:
 
 - Host: the lead loaded the skill, and its first command was `printenv T3CODE_THREAD_ID`. It looked up the T3 Code tools by name and called `mcp__t3-code__orchestrator_capabilities` once.
-- Coding helper: the lead started it through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". T3 Code gave the helper its own worktree and its own branch. `git worktree list` in the scratch repository showed that worktree. The helper's one commit was on that branch, and `main` did not change.
-- Reviewer: the lead started it through `mcp__t3-code__delegate_task` with role "review" and Codex as the target. T3 Code listed the reviewer's thread on Codex with GPT-6.2 Astra. The brief held the spec, the diff between the start commit and the helper's commit, and the path of the worktree.
-- Titles and report: the titles of the helpers started with "Coding:" and "Review 1:". Each answer of a helper started with a status word. The final report had one line for each helper: role, tool, model, where it ran, and status word.
+- Coding helper: the lead started it through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". T3 Code gave the helper its own worktree and its own branch. `git worktree list` in the scratch repository showed that worktree. The helper's commit was on that branch, and `main` did not change.
+- Reviewer: the lead started it through `mcp__t3-code__delegate_task` with role "review" and Codex as the target. T3 Code listed the reviewer's thread on Codex with GPT-6.2 Astra.
+- Titles and report: T3 Code listed the helper threads with titles that started with "Coding:" and "Review 1:". The final report had one line for each helper: role, tool, model, where it ran, and status word.
 - Nothing was merged. T3 Code listed no thread under the thread of a helper.
 
 What differed between these runs:
 
-- Run 1 added a flag and run 2 fixed a bug. In both, the reviewer returned `DONE` with no findings, and there was one review round.
-- Run 3 added an option. The reviewer returned `DONE_WITH_CONCERNS` with one finding of low severity. The lead reproduced the finding, did not fix it, and named it in the final report with the reason. There was one review round.
+- Run 5 added a flag and run 6 fixed a bug. In both, the reviewer returned `DONE` with no findings, and there was one review round.
+- Run 7 added an option. The first reviewer returned `DONE_WITH_CONCERNS` with one bug. The lead fixed the bug itself and committed the fix on the helper's branch. Then it started a second reviewer on Codex, with the title "Review 2:", which returned `DONE`. The lead used 2 of the 3 rounds.
+- The test message came from a test thread and not from a person. The leads noted this, and they used helpers because the message asked for them.
 
-Run 4, a small task. The message asked for one sentence in a README and did not ask for helpers. The lead loaded the skill, ran `printenv T3CODE_THREAD_ID`, did the task itself and started no helper.
+Runs 1 to 4 used the first text of the skill, before the review of this repository:
+
+- Runs 1 to 3 had the same three tasks and the same message as runs 5 to 7. The same checks gave the same results: the coding helper ran in its own worktree, and the reviewer ran on Codex with GPT-6.2 Astra. Each run had one review round. In run 3 the reviewer had one finding of low severity. The lead reproduced it, did not fix it, and named it in the final report with the reason.
+- Run 4 was a small task: one sentence in a README, with no request for helpers. The lead loaded the skill, ran `printenv T3CODE_THREAD_ID`, did the task itself and started no helper.
 
 Checks outside these runs:
 
@@ -129,17 +135,15 @@ Checks outside these runs:
 - A Codex CLI session with no T3 Code listed the parameters of its `spawn_agent` tool. `fork_turns` has the default "all", which gives the helper the history of the lead, and `task_name` is required. The public Codex source at the tag of version 0.171.0 has this form, and an older form with `fork_context`, which gives no history when it is left out.
 - `claude plugin validate` passed on this repository with warnings, among them that the plugin has no icon.
 
-Runs 1 to 4 used the first text of the skill. A review of this repository by GPT-6.2 Astra came after them, and the skill changed in these points:
+GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The skill changed in these points:
 
 - A Codex helper starts with no history and with a `task_name` that holds its role. A Claude Code helper is never a fork.
-- The review diff goes from the start commit to the last commit of the change. The lead commits each fix, brings the commits of all coding helpers onto one branch, and finishes on the branch of the reviewed commit.
-- A task that only asks a question ends after the research. A task that only asks for a review starts at the review.
+- The review diff goes from the start commit to the last commit of the change. The lead commits each fix, brings the commits of all coding helpers onto one branch, and finishes on the branch of the reviewed commit. It switches to a new task branch before it commits anything itself.
+- A task that only asks a question ends after the research. A task that only asks for a review gets the review and the final report, and the lead changes nothing.
 - Every review brief counts as a round. When the reviewer of the other vendor cannot run, the lead uses another vendor first, and its own model only when no other vendor is left.
 - The lead goes to the finish when no finding needs a fix, as the lead did in run 3.
-- A small task gets helpers when the user asks for them in their own words, as the leads did in runs 1 to 3.
+- A small task gets helpers when the user asks for them.
 - The `claude` review command got the flags `--restricted` and `--strict-mcp-config`.
-
-The runs were not repeated with the changed text.
 
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
@@ -148,17 +152,19 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - Claude Code alone as the lead, and Codex alone as the lead. Only the review commands of those two columns were run.
 - A lead on Codex, or on another agent, inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
 - A research helper. No run needed one.
-- A review that leads to a fix and a second round, and the stop after round 3.
+- The stop after round 3.
 - The statuses `BLOCKED` and `NEEDS_CONTEXT`. No helper returned one.
 - The finish step: the project's own review skill, and a draft pull request.
-- A reviewer on the lead's own model, on a host with no other vendor.
+- A reviewer that cannot run, and a reviewer on the lead's own model.
+- A task that only asks a question, and a task that only asks for a review.
+- More than one coding helper, and a commit by the lead before the coding helper starts.
+- A small task with no request for helpers, with the final text. Run 4 used the first text.
 - A helper that uses the subagent tool of its own agent. Only the threads that T3 Code lists were checked.
 - A context compaction in the middle of a run.
 - A large task. Every test task was small.
 - A message typed by a person. A test thread sent each message.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
 - Any install of the plugin.
-- The changes to the skill after the review.
 
 ## License
 
