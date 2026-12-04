@@ -135,13 +135,14 @@ What differed between these runs:
 - Run 11 added the same option as run 7, with the skill text that has the Pi column. The reviewer returned `DONE` with no findings, and there was one review round.
 - The test message came from a test thread and not from a person. The leads noted this, and they used helpers because the message asked for them.
 
-Runs 8 to 10 had Pi as the lead:
+Runs 8 to 10 and run 12 had Pi as the lead:
 
 - Run 8, in T3 Code, on Claude Fable 5.2. The coding helper started through `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree". It ran on Pi with the model of the lead, in its own worktree and branch. The reviewer started with role "review" and Codex as the target, and T3 Code listed its thread on Codex with GPT-6.2 Astra. It returned `DONE`.
 - Run 9, in T3 Code, on GPT-6.2 Astra. The lead read its own model with `printenv PI_PROVIDER PI_MODEL`. The coding helper ran in its own worktree. The lead's call for the reviewer named Claude as the target, with Claude Sonnet 5.5, and that reviewer returned `DONE`. The lead took the helper's commit onto a task branch in its own checkout before the review.
 - In runs 8 and 9, Pi did not load the skill from the scratch repository, because the folder was not trusted. T3 Code showed a notice that said so. Each lead found the skill file in the folder and read it.
 - Run 10, Pi alone, outside T3 Code, on Claude Fable 5.2. The skill was loaded with `pi --skill`. `printenv T3CODE_THREAD_ID` printed nothing. The lead made a worktree with `git worktree add` on a new branch and ran the coding helper there with `pi -p --no-session`. The helper made one commit on that branch. The lead ran the reviewer with `pi -p --no-session --no-mcp --tools read,grep,find,ls` and a GPT model that it took from `pi --list-models`. The reviewer returned `DONE`. The brief and result files were outside the repository, with names such as `review-1-brief.md`.
-- In all three runs `main` did not change, nothing was merged, and the final report had one line for each helper.
+- Run 12, Pi alone, outside T3 Code, on Claude Sonnet 5.5, which was not Pi's saved default model. It used the skill text after the last review. The lead made a worktree with `git worktree add` and ran the coding helper there with `pi -p --no-session --provider "$PI_PROVIDER" --model "$PI_MODEL"`. It took the helper's commit onto a task branch in its own checkout. Then it ran the reviewer with the read tools on a GPT model from `pi --list-models`. The reviewer returned `DONE`.
+- In all four runs `main` did not change, nothing was merged, and the final report had one line for each helper.
 
 Runs 1 to 4 used the first text of the skill, before the review of this repository:
 
@@ -170,7 +171,7 @@ GPT-6.2 Astra reviewed this repository three times between run 4 and run 5. The 
 
 Pi came after run 7. The skill got the "Pi alone" column, the research helper through `delegate_task` for an agent with no subagent tool, and the rule that a lead on a model from OpenAI sends the review to Claude. Runs 8 to 11 used this text.
 
-After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process runs on Pi's saved default model and not on the model of the lead. A shell run showed both cases. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. No run used these two points.
+After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process runs on Pi's saved default model and not on the model of the lead. A shell run showed both cases. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. Run 12 used the first point. No run used the second point, because Pi had a GPT model in every run.
 
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
@@ -194,7 +195,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - Any install of the plugin, also `pi install`. The skill reached Pi through `pi --skill`, through a package load for one run, or as a file that the lead read.
 - A Pi thread in T3 Code that gets the skill from Pi itself, after an install for the user.
 - A lead on a model that is not from Anthropic or OpenAI.
-- A Pi lead on a model that is not Pi's saved default, and a Pi lead with no model of another vendor in Pi.
+- A Pi lead with no model of another vendor in Pi.
 
 ## License
 
