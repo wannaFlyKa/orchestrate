@@ -36,12 +36,12 @@ For each helper, use the tool that the host table names. When a helper returns, 
 
 Trust your actual tool list over this table.
 
-- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` and `model` for `target` from its answer. If it lists no Codex or Claude agent, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
+- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` and `model` for `target` from its answer. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
 - Claude Code: never start a helper as a fork (`subagent_type` "fork"). A fork gets your whole history.
 - Command line helper: `<brief-file>` holds the brief. `<repo>` is the checkout that holds the change. Run `claude -p` and a `pi -p` reviewer in it. `codex exec` writes its answer to `<result-file>`. `claude -p` and `pi -p` print their answer. Keep the brief and result files outside the repo, and name them by role and round, such as `review-1-brief.md`.
-- Pi: `printenv PI_PROVIDER PI_MODEL` prints your own model. A new `pi -p` process without `--provider` and `--model` runs on the model that Pi picks at its start, which can differ from yours.
+- Pi: `printenv PI_PROVIDER PI_MODEL` prints your own model. A new `pi -p` process without `--provider` and `--model` runs on the model that Pi picks at its start, which can differ from yours. In a new worktree it also does not load the project files that Pi loads only in a trusted folder, so put the project rules that the helper needs into the brief.
 - If the reviewer of the other vendor fails before it answers, check your own call first, such as the path of the brief file. If that reviewer itself cannot run, tell the user the error and use another vendor that the host offers. Use a new helper on your own model only when no other vendor is left. Name the error in the final report.
 - A reviewer on your own model: set your own model in the call if the tool has a model parameter.
 

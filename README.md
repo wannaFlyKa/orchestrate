@@ -64,7 +64,7 @@ Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
-When T3 Code has no Codex or Claude agent, the lead uses any agent there that has a model of another vendor. When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
+When T3 Code does not have the agent that the table names for the review, the lead uses any agent there that has a model of another vendor. When the reviewer of the other vendor cannot run, the lead tells you the error and uses another vendor. It uses its own model only when no other vendor is left.
 
 Tool names change. The skill tells the lead to trust its actual tool list over this table.
 
@@ -141,7 +141,7 @@ Runs 8 to 10 and run 12 had Pi as the lead:
 - Run 9, in T3 Code, on GPT-6.2 Astra. The lead read its own model with `printenv PI_PROVIDER PI_MODEL`. The coding helper ran in its own worktree. The lead's call for the reviewer named Claude as the target, with Claude Sonnet 5.5, and that reviewer returned `DONE`. The lead took the helper's commit onto a task branch in its own checkout before the review.
 - In runs 8 and 9, Pi did not load the skill from the scratch repository, because the folder was not trusted. T3 Code showed a notice that said so. Each lead found the skill file in the folder and read it.
 - Run 10, Pi alone, outside T3 Code, on Claude Fable 5.2. The skill was loaded with `pi --skill`. `printenv T3CODE_THREAD_ID` printed nothing. The lead made a worktree with `git worktree add` on a new branch and ran the coding helper there with `pi -p --no-session`. The helper made one commit on that branch. The lead ran the reviewer with `pi -p --no-session --no-mcp --tools read,grep,find,ls` and a GPT model that it took from `pi --list-models`. The reviewer returned `DONE`. The brief and result files were outside the repository, with names such as `review-1-brief.md`.
-- Run 12, Pi alone, outside T3 Code, on Claude Sonnet 5.5, which was not Pi's saved default model. It used the skill text after the last review. The lead made a worktree with `git worktree add` and ran the coding helper there with `pi -p --no-session --provider "$PI_PROVIDER" --model "$PI_MODEL"`. It took the helper's commit onto a task branch in its own checkout. Then it ran the reviewer with the read tools on a GPT model from `pi --list-models`. The reviewer returned `DONE`.
+- Run 12, Pi alone, outside T3 Code, on Claude Sonnet 5.5, which was not Pi's saved default model. The lead made a worktree with `git worktree add` and ran the coding helper there with `pi -p --no-session --provider "$PI_PROVIDER" --model "$PI_MODEL"`. It took the helper's commit onto a task branch in its own checkout. Then it ran the reviewer with the read tools on a GPT model from `pi --list-models`. The reviewer returned `DONE`.
 - In all four runs `main` did not change, nothing was merged, and the final report had one line for each helper.
 
 Runs 1 to 4 used the first text of the skill, before the review of this repository:
@@ -173,7 +173,7 @@ Pi came after run 7. The skill got the "Pi alone" column, the research helper th
 
 After run 11, a review by GPT-6.2 Astra changed the Pi column in two points. The research helper and the coding helper now start with `--provider "$PI_PROVIDER" --model "$PI_MODEL"`, because a new `pi -p` process picks its model at its start, and that model can differ from the model of the lead. In a shell run on the test machine it took Pi's saved default model. The reviewer now tries the `codex` or `claude` command line tool before the lead's own model. Run 12 used the first point. No run used the second point, because Pi had a GPT model in every run.
 
-After run 12, the same review changed three more points. The worktree of a Pi coding helper starts from the commit that its brief names. The Pi reviewer gets the provider and the model of one row of `pi --list-models`, as the lead of run 12 already did. In T3 Code, a lead with no Codex or Claude agent uses any agent that has a model of another vendor. No run used the first and the third of these points.
+After run 12, the same review changed four more points. The worktree of a Pi coding helper starts from the commit that its brief names. The Pi reviewer gets the provider and the model of one row of `pi --list-models`, as the lead of run 12 already did. In T3 Code, a lead that does not find the agent that the table names for the review uses any agent that has a model of another vendor. The brief of a Pi helper in a new worktree holds the project rules that the helper needs, because Pi does not load some project files in a folder that is not trusted. Apart from the second point, no run used these points.
 
 The test threads, the T3 Code projects and the scratch repositories were removed after the runs.
 
