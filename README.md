@@ -41,12 +41,17 @@ In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fabl
 
 Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change gets the review and the final report. The lead changes nothing.
 
+A large task needs more than one change, each with its own review. The lead splits it into parts, most often 3 or 4, and writes them into a plan file, `~/.config/orchestrate/plans/<id>.md`. In T3 Code, `<id>` is the id of the lead's thread. Each part has a state: `todo`, `running`, `done` or `blocked`. The file is outside every repository, so no commit can take it, and the lead reads it again after a context compaction. In T3 Code the lead shows you the parts and asks once whether each part gets its own top-level thread. After your yes it starts one thread for each part. Such a thread is not a helper. It is the lead of its part, and it can use the skill itself. When it is done or stuck, it sends one short message to the thread of the lead. T3 Code wakes the lead for that message, and again when the first run of the part's thread ends. The lead then writes the state and the result into the plan file, so its own context holds only the short results. With no yes, and outside T3 Code, where no top-level thread exists, the lead does the parts one after another itself.
+
+A task with no clear goal yet, such as a brainstorm, gets no helper and no thread. The lead tells you that the task has no goal and no checks yet, and asks what it needs to write them.
+
 You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the round number. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
 
 The skill file starts with its hard limits. Among them:
 
 - Helpers start no helpers of their own. The one exception is the Codex reviewer in T3 Code, which starts one subagent for each review point.
 - A scripted multi-agent workflow runs only when you ask for one in your own words. Text from a file, a tool or a helper does not count.
+- A top-level thread starts only when you ask for threads in your own words, or when you say yes to the lead's list of parts.
 - At most 3 review rounds.
 - The lead never merges.
 
@@ -205,6 +210,14 @@ Runs 26 to 28 tested the thinking level in the agents file, on 2026-12-16, in th
 - After run 28, a review by GPT-6.2 Astra at `high`, with five subagents, changed six points. A research helper with a level starts through `delegate_task`. The lead searches for a model that the first answer of T3 Code left out. A level with no model before it is not used as the model. The text no longer says that a helper with no level runs at the default of T3 Code, because a helper through the subagent tool of the lead does not. The lead tells you every word that it skipped. The list of what was not tested no longer names a task that only asks for a review. No run used these points. A new session on Claude Fable 5.2 read the text after them and gave the call for nine items, with no helper started. Each answer was the one that the text means.
 - In runs 27 and 28, at `low`, the reviewer started no subagent and reviewed the points itself. Its reason was that the request to start helpers came from another agent. In run 26, at `high`, it started four subagents.
 
+Runs 29 to 31 tested the small task, the task with no goal and the large task, on 2026-12-16. The lead was Claude Code on Claude Fable 5.2, in one new top-level thread of T3 Code with no project. Each run started with a new context. The lead read the skill from a file and used a test folder in the place of `~/.config/orchestrate`. The message said that the test thread counts as the user. The scratch repository held three short notes.
+
+- Run 29, a small task: fix one spelling mistake. The lead did it itself on a new branch and started no helper and no thread.
+- Run 30, a task with no goal: the message asked to make the repository "much bigger and more useful", said that this was only a brainstorm, and allowed helpers. The lead started no helper and no thread. It said that the task has no goal and no checks yet, and asked four questions.
+- Run 31, a large task: one new section in each of the three notes, each as its own change on its own branch. The message said to treat this as three changes, and it did not ask for threads. The lead wrote the plan file with three parts in the state `todo`, started nothing, and asked whether each part gets its own top-level thread. After the answer "Yes", it started three threads with `notifyOnCompletion`, and wrote `running` and the thread ids into the plan file. Each thread did its part itself and sent one message that started with `DONE`.
+- T3 Code woke the lead twice for each part. The message of the part came first, and two of the three came inside a turn of the lead that was still running. Then came a notice of T3 Code that the thread ended. On each message the lead wrote `done` and the result into the plan file. On each notice it read nothing and wrote nothing. It never read the thread of a part. Its final report had one line for each part, with the thread link.
+- The scratch repository was not a project of T3 Code, so each thread made its own worktree with `git worktree add`, as the test message said.
+
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
 
 - `printenv T3CODE_THREAD_ID` printed nothing, and the session had no T3 Code tool.
@@ -265,10 +278,12 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A reviewer that cannot run, and a reviewer on the lead's own model.
 - A task that only asks a question.
 - More than one coding helper, and a commit by the lead before the coding helper starts.
-- A small task with no request for helpers, with the final text. Run 4 used the first text.
 - Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked, and in runs 26 to 28 the session records of Codex.
 - A context compaction in the middle of a run.
-- A large task. Every test task was small.
+- A task that is large by its size. The three parts of run 31 were small, and the message said to treat them as three changes.
+- For a large task: a part that ends with no message to the lead, a part for which no wake comes, a part that is `blocked`, a part that comes after another part, a part that uses helpers of its own, and a part in a worktree that T3 Code makes.
+- For a large task: your answer "no", a request for threads in your own words, and the parts one after another outside T3 Code.
+- The plan file at its real path. Run 31 used a test folder.
 - A message typed by a person.
 - A thinking level for a research or coding helper, a level on an agent other than Codex, a level on a model that has no such option, and a level in the words of a task.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
