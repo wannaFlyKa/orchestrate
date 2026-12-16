@@ -1,6 +1,6 @@
 ---
 name: orchestrate
-description: Guides a lead session that runs one task with helper agents in Claude Code, Codex, Pi or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, to use helpers or subagents, or to change the agents of the helpers. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them. In T3 Code the agent and the model of each helper come from the file `~/.config/orchestrate/t3-code.md`, which also lists the choices.
+description: Guides a lead session that runs one task with helper agents in Claude Code, Codex, Pi or T3 Code. Applies when a task is too large for one session to do alone, and when the user asks to orchestrate, to delegate, to use helpers or subagents, or to change the agents of the helpers. A small task that one session can finish in a few edits gets no helpers, unless the user asks for them. In T3 Code the agent, the model and the thinking level of each helper come from the file `~/.config/orchestrate/t3-code.md`, which also lists the choices.
 ---
 # Orchestrate
 
@@ -36,8 +36,8 @@ For each helper, use the tool that the host table names. When a helper returns, 
 
 Trust your actual tool list over this table.
 
-- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` for `target` from its answer. Set `model` only when the user named one, the vendor rule needs one, or "Codex review with subagents" names one. Without it the host picks its default model for that agent. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
-- T3 Code: a helper with no `target` runs on your own agent and model. If the user or their rules name another agent or another model than yours for a role, such as "coding helpers on Claude Code", start that helper through `mcp__t3-code__delegate_task` with that agent and model as `target`, also for research. For the reviewer: if the user named a model, use that model, and if it is from your own vendor, say so in the final report. If the user named no model, the vendor rule picks it: leave `model` out when every model of the named agent is from another vendor, and otherwise pick such a model on it. If the named agent has no such model and the host has one elsewhere, tell the user and use the table.
+- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` for `target` from its answer. Set `model` only when the user named one, the vendor rule needs one, or "Codex review with subagents" names one. Without it the host picks its default model for that agent. Set a thinking level only as "Agents in T3 Code" says. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
+- T3 Code: a helper with no `target` runs on your own agent and model. If the user or their rules name another agent or another model than yours for a role, such as "coding helpers on Claude Code", start that helper through `mcp__t3-code__delegate_task` with that agent and model as `target`, also for research. A helper with a thinking level also starts through that tool. For the reviewer: if the user named a model, use that model, and if it is from your own vendor, say so in the final report. If the user named no model, the vendor rule picks it: leave `model` out when every model of the named agent is from another vendor, and otherwise pick such a model on it. If the named agent has no such model and the host has one elsewhere, tell the user and use the table.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
 - Claude Code: never start a helper as a fork (`subagent_type` "fork"). A fork gets your whole history.
@@ -47,22 +47,23 @@ Trust your actual tool list over this table.
 - A reviewer on your own model: set your own model in the call if the tool has a model parameter.
 
 ## Agents in T3 Code
-The user chooses the agent and the model of each role in one Markdown file, `~/.config/orchestrate/t3-code.md`. It holds one item for a role, and then the list of the choices:
+The user chooses the agent, the model and the thinking level of each role in one Markdown file, `~/.config/orchestrate/t3-code.md`. It holds one item for a role, and then the list of the choices:
 
 ```markdown
 - research: default
 - coding: <providerInstanceId>
-- review: <providerInstanceId> <model>
+- review: <providerInstanceId> <model> <level>
 
 ## Choices
 - default: research and coding on the lead's own agent and model, review on a model of another vendor if the host has one
-- <providerInstanceId>: <model>, <model>
+- <providerInstanceId>: <model> (<level> <level>), <model>
 ```
 
-- An item has the role, then the agent, then the model, with a space between them. The model can be left out. `default` in the place of the agent, or no item, means the table. If a word that you do not know follows the model, skip it and tell the user.
+- An item has the role, then the agent, then the model, then the thinking level, with a space between them. The level can be left out, and the model can be left out when no level follows. `default` in the place of the agent, or no item, means the table. If one more word follows, skip it and tell the user.
+- The level is one value of the option for the thinking effort that the answer of `mcp__t3-code__orchestrator_capabilities` lists for that model. Agents name this option differently, such as `reasoningEffort` or `effort`, so take the id of the option from the answer. Pass the level under that id in `options` of `target`, such as `"options": {"reasoningEffort": "high"}`. With no level, set no such option, and the host picks its default level. If the word is not a value of that option, or if the model has no such option, pass no level, and tell the user the word and the values that the model accepts.
 - Before the first helper, read the file with `cat`. An item counts as the user's words for that role.
-- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. If the answer says that it left out models of an agent, end the item of that agent with ", and more". After your call of that tool, if the file exists and its section is missing or is not what this rule gives, write the section again and change no item of a role. This write needs no request of the user, also in a task that changes nothing else.
-- If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` that can run a helper and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model only if the user named one, and with the section `## Choices`, then go on. If no person can answer, use the table and write no file.
+- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. After each model that has an option for the thinking effort, put the values of that option in brackets, with a space between them. If the answer says that it left out models of an agent, end the item of that agent with ", and more". After your call of that tool, if the file exists and its section is missing or is not what this rule gives, write the section again and change no item of a role. This write needs no request of the user, also in a task that changes nothing else.
+- If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` that can run a helper and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model or a level only if the user named it, and with the section `## Choices`, then go on. If no person can answer, use the table and write no file.
 - If the user asks to change the agents, change the items of the roles that they name and keep the other items. Ask only when the request is not clear. For each role the order is: words in the task, then the rules of the user or the project, then the file, then the table.
 
 ## Codex review with subagents
@@ -92,6 +93,7 @@ Start the title of each helper with its role: "Research:", "Coding:" or "Review 
 ## Final report
 Say what is done and what is still open. Name each finding that you did not fix, with the reason. Then write one line for each helper: role, tool, model, where it ran (the worktree path or the thread link) and its status word.
 `Review 2 | codex exec | <model> | <worktree path or thread link> | DONE_WITH_CONCERNS`
+In T3 Code, put a thinking level that you set after the model, such as `<model> high`.
 Write "unknown" for a value that you cannot read. Do not guess it.
 The subagents of a Codex reviewer get no line. Add their number at the end of the line of the reviewer.
-In T3 Code, end with one line that names the agents file, `~/.config/orchestrate/t3-code.md`, as the place where the user changes the agent and the model of a role.
+In T3 Code, end with one line that names the agents file, `~/.config/orchestrate/t3-code.md`, as the place where the user changes the agent, the model and the thinking level of a role.

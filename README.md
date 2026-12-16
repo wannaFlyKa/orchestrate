@@ -64,11 +64,12 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
-In T3 Code you choose the agent and the model for each role in one file, `~/.config/orchestrate/t3-code.md`. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
+In T3 Code you choose the agent, the model and the thinking level for each role in one file, `~/.config/orchestrate/t3-code.md`. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
-- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with ", and more". To switch, copy a name from that section into the item of a role.
+- After the model you can write a thinking level, such as `high`. The lead passes it to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. A level needs the model before it. With no level, T3 Code picks its default level for that model. If the word is not a level that T3 Code lists for that model, the lead passes no level and tells you the word and the levels of that model.
+- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models, and in brackets after a model the thinking levels that T3 Code lists for it. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with ", and more". To switch, copy a name or a level from that section into the item of a role.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
 - The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
@@ -77,12 +78,12 @@ In T3 Code you choose the agent and the model for each role in one file, `~/.con
 ```markdown
 - research: default
 - coding: claudeAgent
-- review: codex <model>
+- review: codex <model> <level>
 
 ## Choices
 - default: research and coding on the lead's own agent and model, review on a model of another vendor if the host has one
-- claudeAgent: <model>, <model>
-- codex: <model>, <model>
+- claudeAgent: <model> (<level> <level>), <model> (<level> <level>)
+- codex: <model> (<level> <level>), <model> (<level> <level>)
 ```
 
 The final report of a run in T3 Code ends with the path of this file.
@@ -194,6 +195,15 @@ Runs 23 to 25 tested the list of choices in the agents file and the Codex review
 - The change itself got one review in the same way, with the tester's session on Claude Fable 5.2 as the lead: five review points, and a Codex reviewer on GPT-6.2 Astra that named the five subagents that it started. Nine of its eleven findings changed the text.
 - Before these runs, a Codex helper that T3 Code started listed the parameters of its `spawn_agent` tool and started two subagents with `fork_turns` "none". Both answered.
 
+Runs 26 to 28 tested the thinking level in the agents file, on 2026-12-16, in the same way as runs 23 to 25. In each run the review item of the copy named Codex with GPT-6.2 Astra.
+
+- Run 26: the item ended with `high`. The lead passed `"options": {"reasoningEffort": "high"}` in `target`. T3 Code listed that option for the reviewer. The session record of Codex showed the effort `high` for the reviewer and for its four subagents. The line of the reviewer in the final report had `high` after the model.
+- Run 27: the item had no level. The lead passed no option, and T3 Code listed no option for the reviewer. The session record of Codex showed the effort `low`, which is the default of T3 Code for that model.
+- Run 28: the item ended with `turbo`. The lead passed no level, and its report named the word and the six levels that the model accepts. The session record of Codex showed the effort `low`.
+- In each run the lead wrote the section `## Choices` with the levels in brackets after each model that has them, and changed no item of a role.
+- T3 Code shows the level of a helper only as the option that the lead passed. It has no field for the level that the helper ran with, so the runs read it from the session record of Codex.
+- In runs 27 and 28, at `low`, the reviewer started no subagent and reviewed the points itself. Its reason was that the request to start helpers came from another agent. In run 26, at `high`, it started four subagents.
+
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
 
 - `printenv T3CODE_THREAD_ID` printed nothing, and the session had no T3 Code tool.
@@ -259,6 +269,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A context compaction in the middle of a run.
 - A large task. Every test task was small.
 - A message typed by a person.
+- A thinking level for a research or coding helper, a level on an agent other than Codex, a level on a model that has no such option, and a level in the words of a task.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
 - A full run with the skill from an install. Every run above got the skill from a copy in the scratch repository, from `pi --skill`, or as a file that the lead read.
 - The copy of the skill folder with no plugin, and the update of an installed plugin.
