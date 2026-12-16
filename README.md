@@ -37,7 +37,7 @@ The first line of each answer is one status word:
 
 Review: each round has a new reviewer. The reviewer gets the spec and the diff, and nothing else. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. There are at most 3 rounds. After round 3 the lead stops and reports what is still open.
 
-In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from the spec and the diff: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, waits for all of them, checks their findings in the code, and returns the findings that it confirmed. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from the spec and the diff: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, waits for all of them, checks their findings in the code, and returns the findings that it confirmed. A reviewer that starts no subagent reviews each point itself and says why. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
 
 Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change gets the review and the final report. The lead changes nothing.
 
@@ -68,7 +68,7 @@ In T3 Code you choose the agent and the model for each role in one file, `~/.con
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
-- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. To switch, copy a name from that section into the item of a role.
+- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with "and more". To switch, copy a name from that section into the item of a role.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
 - The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
@@ -80,7 +80,7 @@ In T3 Code you choose the agent and the model for each role in one file, `~/.con
 - review: codex <model>
 
 ## Choices
-- default: research and coding on the lead's own agent and model, review on an agent of another vendor
+- default: research and coding on the lead's own agent and model, review on a model of another vendor if the host has one
 - claudeAgent: <model>, <model>
 - codex: <model>, <model>
 ```

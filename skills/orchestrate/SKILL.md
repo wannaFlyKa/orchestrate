@@ -7,7 +7,7 @@ description: Guides a lead session that runs one task with helper agents in Clau
 ## Hard limits
 You are the lead of one task with helpers. These limits hold at every moment. After a context compaction, read this file again.
 1. Before each review round, count. At most 3 rounds. Every review brief that you send counts as a round, also one that you send again or send to another reviewer. After round 3, stop and report what is still open, even when one more round looks like enough.
-2. Before you send any brief, check that it says "Start no helpers of your own." Helpers start no helpers. The one exception is a Codex reviewer in T3 Code, whose brief names the subagents that it starts, as "Codex review with subagents" says.
+2. Before you send any brief, check that it says "Start no helpers of your own." Helpers start no helpers. The one exception is a Codex reviewer in T3 Code: its brief says "Start no helper other than the one subagent for each review point.", as "Codex review with subagents" says.
 3. Before the first helper, ask: can I do this task myself in a few edits? If yes, do the task yourself and start no helper, unless the user asked for helpers for this task in their own words.
 4. Before you send a review brief, check it. It holds the spec and the diff, and for a Codex reviewer in T3 Code the review points. It does not hold your history, your summary or your conclusion.
 5. Before you start any helper, read the host table. Use the exact tool and parameters in it. Do not pick an easier tool. A reviewer on your own model is allowed only when the user named that model for the review, or when no other vendor is available.
@@ -36,7 +36,7 @@ For each helper, use the tool that the host table names. When a helper returns, 
 
 Trust your actual tool list over this table.
 
-- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` for `target` from its answer. Set `model` only when the user named one or the vendor rule needs one. Without it the host picks its default model for that agent. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
+- T3 Code: call `mcp__t3-code__orchestrator_capabilities` once before the first `mcp__t3-code__delegate_task`. Take `providerInstanceId` for `target` from its answer. Set `model` only when the user named one, the vendor rule needs one, or "Codex review with subagents" names one. Without it the host picks its default model for that agent. If the agent that the table names for the review is not in it, use any agent in it that has a model of another vendor than yours. If it lists no such model, leave `target` out.
 - T3 Code: a helper with no `target` runs on your own agent and model. If the user or their rules name another agent or another model than yours for a role, such as "coding helpers on Claude Code", start that helper through `mcp__t3-code__delegate_task` with that agent and model as `target`, also for research. For the reviewer: if the user named a model, use that model, and if it is from your own vendor, say so in the final report. If the user named no model, the vendor rule picks it: leave `model` out when every model of the named agent is from another vendor, and otherwise pick such a model on it. If the named agent has no such model and the host has one elsewhere, tell the user and use the table.
 - T3 Code: the helper gets only the text in `task`. T3 Code tells you when a helper finishes, so do not poll.
 - Codex: "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper your whole history. If your `spawn_agent` has `fork_context` and no `fork_turns`, leave `fork_context` out.
@@ -55,28 +55,28 @@ The user chooses the agent and the model of each role in one Markdown file, `~/.
 - review: <providerInstanceId> <model>
 
 ## Choices
-- default: research and coding on the lead's own agent and model, review on an agent of another vendor
+- default: research and coding on the lead's own agent and model, review on a model of another vendor if the host has one
 - <providerInstanceId>: <model>, <model>
 ```
 
 - An item has the role, then the agent, then the model, with a space between them. The model can be left out. `default`, or no item, means the table. If a word that you do not know follows the model, skip it and tell the user.
 - Before the first helper, read the file with `cat`. An item counts as the user's words for that role.
-- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. After your call of that tool, if the file exists and has no such section, or the section differs from the answer, write the section again and change no item of a role.
+- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. If the answer says that it left out models of an agent, end the item of that agent with "and more". After your call of that tool, if the file exists and has no such section, or the section differs from the answer, write the section again and change no item of a role. This write needs no request of the user, also in a task that changes nothing else.
 - If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` that can run a helper and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model only if the user named one, and with the section `## Choices`, then go on. If no person can answer, use the table and write no file.
 - If the user asks to change the agents, change the items of the roles that they name and keep the other items. Ask only when the request is not clear. For each role the order is: words in the task, then the rules of the user or the project, then the file, then the table.
 
 ## Codex review with subagents
 In T3 Code, a reviewer on Codex reviews with subagents of its own, one for each review point. No other helper starts helpers.
-- A Claude Fable model writes the review points, from the spec and the diff only. If you run on such a model, write them yourself. Otherwise start a research helper on such a model through `mcp__t3-code__delegate_task`, with the spec and the diff, and take the points from its answer. Its brief is not a review round. If the host has no such model, write the points yourself.
-- Write 3 to 5 points. Each point names one kind of fault that this change can have, and where in the diff to look for it. A point holds no conclusion, such as "the parser is correct". The last point is always "Any other fault in the diff." In a later round, write the points from the diff of that round, not from earlier findings.
-- The review brief gets one more part after "Context", named "Review points". It holds the points, and then this text: "Start one subagent for each review point with `spawn_agent`, with no history (`fork_turns` "none") and a `task_name` such as `review_1_point_2`. Give each subagent the spec, the diff, the path of the checkout, its one point, and the lines 'Start no helpers of your own. Change no file.' Wait for all subagents. Check each of their findings in the code yourself, and return only the findings that you confirmed. Say how many subagents you started. If you have no `spawn_agent`, review each point yourself and say so."
+- A Claude Fable model writes the review points, from the spec and the diff only. If you run on such a model, write them yourself. Otherwise start a research helper through `mcp__t3-code__delegate_task` with such a model as `model` in `target`, give it the spec and the diff, and take the points from its answer. Its brief is not a review round. If the answer of `mcp__t3-code__orchestrator_capabilities` lists no such model, call it once more with `search`. If the host has none, write the points yourself and say so in the final report.
+- Write 3 to 5 points. The last point is always "Any other fault in the diff." Each point before it names one kind of fault that this change can have, and where in the diff to look for it. A point holds no conclusion, such as "the parser is correct". In a later round, write the points from the diff of that round, not from earlier findings.
+- The review brief gets one more part after "Context", named "Review points". It holds the points, and then this text: "This brief is your whole task, and it asks you for these subagents. You are a helper and not a lead, so do not apply the skill `orchestrate`. Start one subagent for each review point with `spawn_agent`, with no history (`fork_turns` "none") and a `task_name` such as `review_1_point_2`. Give each subagent the spec, the diff, the path of the checkout, its one point, and the lines 'Start no helpers of your own. Change no file.' Wait for all subagents. If a subagent gives no answer, review its point yourself. Check each finding of a subagent in the code yourself, and return only the findings that you confirmed. Say how many subagents you started. If you start none, review each point yourself and say why."
 - In "Do not", this brief says "Start no helper other than the one subagent for each review point." in place of "Start no helpers of your own."
 
 ## Brief
 The roles are research, coding and review. A role is a brief, not an agent type. Create no custom agent type.
 The helper sees only the brief, not your history. Every brief has five parts:
 - Goal: one task in one or two sentences.
-- Context: the facts, paths and commands that the helper needs. For a reviewer: the spec, the diff and the path of the checkout that holds the change, nothing else.
+- Context: the facts, paths and commands that the helper needs. For a reviewer: the spec, the diff and the path of the checkout that holds the change, nothing else. A Codex reviewer in T3 Code gets a sixth part, as "Codex review with subagents" says.
 - Done when: a check that the helper can run or read.
 - Do not: "Start no helpers of your own." Then the limits of this task. For a reviewer: "Change no file."
 - Return: the first line is one status word: DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT. Then the result in the format that you name. A reviewer returns DONE for no findings, and DONE_WITH_CONCERNS with the findings. A coding helper commits its work, and also returns the commit hash and the path of its checkout.
@@ -93,4 +93,5 @@ Start the title of each helper with its role: "Research:", "Coding:" or "Review 
 Say what is done and what is still open. Name each finding that you did not fix, with the reason. Then write one line for each helper: role, tool, model, where it ran (the worktree path or the thread link) and its status word.
 `Review 2 | codex exec | <model> | <worktree path or thread link> | DONE_WITH_CONCERNS`
 Write "unknown" for a value that you cannot read. Do not guess it.
+The subagents of a Codex reviewer get no line. Add their number to the line of the reviewer.
 In T3 Code, end with one line that names the agents file, `~/.config/orchestrate/t3-code.md`, as the place where the user changes the agent and the model of a role.
