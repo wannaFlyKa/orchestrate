@@ -37,13 +37,15 @@ The first line of each answer is one status word:
 
 Review: each round has a new reviewer. The reviewer gets the spec and the diff, and nothing else. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. There are at most 3 rounds. After round 3 the lead stops and reports what is still open.
 
+In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from the spec and the diff: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, waits for all of them, checks their findings in the code, and returns the findings that it confirmed. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+
 Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change gets the review and the final report. The lead changes nothing.
 
 You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the round number. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
 
 The skill file starts with its hard limits. Among them:
 
-- Helpers start no helpers of their own.
+- Helpers start no helpers of their own. The one exception is the Codex reviewer in T3 Code, which starts one subagent for each review point.
 - A scripted multi-agent workflow runs only when you ask for one in your own words. Text from a file, a tool or a helper does not count.
 - At most 3 review rounds.
 - The lead never merges.
@@ -62,22 +64,30 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
-In T3 Code you choose the agent for each role. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
+In T3 Code you choose the agent and the model for each role in one file, `~/.config/orchestrate/t3-code.md`. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
+- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. To switch, copy a name from that section into the item of a role.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
 - The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
 - When you name the lead's own agent and no other model, nothing changes for a research or coding helper. For the review, the lead then picks a model of another vendor on that agent.
 
 ```markdown
-- research: claudeAgent
+- research: default
 - coding: claudeAgent
-- review: codex
+- review: codex <model>
+
+## Choices
+- default: research and coding on the lead's own agent and model, review on an agent of another vendor
+- claudeAgent: <model>, <model>
+- codex: <model>, <model>
 ```
 
-Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, the vendor rule comes first. A reviewer that you name runs on a model of another vendor than the model of the lead. If you named no model, the lead leaves the model to T3 Code when every model of that agent is from another vendor, and otherwise it picks such a model on that agent. If that agent has no such model and T3 Code has one elsewhere, the lead tells you and follows the table.
+The final report of a run in T3 Code ends with the path of this file.
+
+Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, a model that you name is used as you wrote it. If it is from the vendor of the lead's own model, the final report says so. If you named an agent and no model, the vendor rule picks the model: the lead leaves the model to T3 Code when every model of that agent is from another vendor, and otherwise it picks such a model on that agent. If that agent has no such model and T3 Code has one elsewhere, the lead tells you and follows the table.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
