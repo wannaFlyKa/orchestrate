@@ -68,7 +68,7 @@ In T3 Code you choose the agent and the model for each role in one file, `~/.con
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
-- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with "and more". To switch, copy a name from that section into the item of a role.
+- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with ", and more". To switch, copy a name from that section into the item of a role.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
 - The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
@@ -185,6 +185,15 @@ Runs 15 to 17 tested the choice of agents in T3 Code:
 - Runs 15 and 16 used the text before a small change to the question: the lead now asks in plain words, and it writes a model only if the user named one. Run 17 used the text after it.
 - After run 17, a review by GPT-6.2 Astra changed three points. A model that you name for the lead's own agent goes into the target of the helper. A change request changes only the roles that it names, as the lead of run 17 did. A request only to change the agents is handled before the rule for a small task, and outside T3 Code the lead writes no file. No run used the first and the third point. A second round added three points: the lead offers only agents that can run a helper, a change request that comes with other work is handled first, and the order for a role is the task, then the rules, then the file, then the table. No run used these points.
 
+Runs 23 to 25 tested the list of choices in the agents file and the Codex review with subagents, on 2026-12-16 with Codex CLI 0.178.0. In each run the lead was Claude Code on Claude Fable 5.2, started as a helper of a test thread in T3 Code. The lead read the skill from a file and used a copy of the agents file at a test path. The task asked only for a review of one commit of this repository.
+
+- Run 23: the copy named Codex with GPT-6.2 Astra for the review, and it had no section `## Choices`. The lead started the reviewer on that agent and model, wrote the section and changed no item of a role. The reviewer started no subagent and reviewed the five points itself. As its reason it gave a rule of the installed skill `orchestrate`, which it applied to itself. The brief text now tells the reviewer that it is a helper and that the brief asks for the subagents.
+- Run 24, with that text and the same item: T3 Code reported GPT-6.2 Astra as the executed model of the reviewer. The lead wrote five review points. The thread of the reviewer in T3 Code showed five subagents, one for each point, and the reviewer returned `DONE_WITH_CONCERNS`.
+- Run 25: the review item of the copy was changed to Claude Code with Claude Fable 5.2, the lead's own model. T3 Code reported Claude Fable 5.2 as the executed model of the reviewer. The lead wrote no review points, and its final report said that the reviewer ran on the lead's own vendor.
+- In runs 24 and 25 the lead wrote the section `## Choices` again, with ", and more" for each agent whose models T3 Code left out, and changed no item of a role.
+- The change itself got one review in the same way, with the tester's session on Claude Fable 5.2 as the lead: five review points, and a Codex reviewer on GPT-6.2 Astra that named the five subagents that it started. Nine of its eleven findings changed the text.
+- Before these runs, a Codex helper that T3 Code started listed the parameters of its `spawn_agent` tool and started two subagents with `fork_turns` "none". Both answered.
+
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
 
 - `printenv T3CODE_THREAD_ID` printed nothing, and the session had no T3 Code tool.
@@ -257,6 +266,9 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A Pi lead with no model of another vendor in Pi.
 - Pi's own rules file for the user as the place that names the agents. Run 14 used a file in the repository.
 - The first question to a real person, and an agents file with `default` lines only.
+- A lead that does not run on a Claude Fable model, and so the helper that writes the review points for it.
+- A subagent of the Codex reviewer that gives no answer.
+- A model in the research item or the coding item of the agents file. Runs 23 to 25 changed only the review item.
 - Rex, herdr, Paseo and Orca. The skill has no column for them.
 
 ## License

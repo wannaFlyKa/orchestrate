@@ -59,9 +59,9 @@ The user chooses the agent and the model of each role in one Markdown file, `~/.
 - <providerInstanceId>: <model>, <model>
 ```
 
-- An item has the role, then the agent, then the model, with a space between them. The model can be left out. `default`, or no item, means the table. If a word that you do not know follows the model, skip it and tell the user.
+- An item has the role, then the agent, then the model, with a space between them. The model can be left out. `default` in the place of the agent, or no item, means the table. If a word that you do not know follows the model, skip it and tell the user.
 - Before the first helper, read the file with `cat`. An item counts as the user's words for that role.
-- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. If the answer says that it left out models of an agent, end the item of that agent with "and more". After your call of that tool, if the file exists and has no such section, or the section differs from the answer, write the section again and change no item of a role. This write needs no request of the user, also in a task that changes nothing else.
+- The section `## Choices` is for the user to read. It has the item `default` as above, and one item for each agent in the answer of `mcp__t3-code__orchestrator_capabilities` that can run a helper, with the models that the answer lists for it. If the answer says that it left out models of an agent, end the item of that agent with ", and more". After your call of that tool, if the file exists and its section is missing or is not what this rule gives, write the section again and change no item of a role. This write needs no request of the user, also in a task that changes nothing else.
 - If the file is missing and a person gave you the task: name the agents from `mcp__t3-code__orchestrator_capabilities` that can run a helper and ask once, in plain words, which agent runs research, coding and review. Say what the table does with no choice. Write the answer to the file, with a model only if the user named one, and with the section `## Choices`, then go on. If no person can answer, use the table and write no file.
 - If the user asks to change the agents, change the items of the roles that they name and keep the other items. Ask only when the request is not clear. For each role the order is: words in the task, then the rules of the user or the project, then the file, then the table.
 
@@ -93,5 +93,5 @@ Start the title of each helper with its role: "Research:", "Coding:" or "Review 
 Say what is done and what is still open. Name each finding that you did not fix, with the reason. Then write one line for each helper: role, tool, model, where it ran (the worktree path or the thread link) and its status word.
 `Review 2 | codex exec | <model> | <worktree path or thread link> | DONE_WITH_CONCERNS`
 Write "unknown" for a value that you cannot read. Do not guess it.
-The subagents of a Codex reviewer get no line. Add their number to the line of the reviewer.
+The subagents of a Codex reviewer get no line. Add their number at the end of the line of the reviewer.
 In T3 Code, end with one line that names the agents file, `~/.config/orchestrate/t3-code.md`, as the place where the user changes the agent and the model of a role.
