@@ -58,7 +58,7 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
 |---|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent or model for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent or model, or a thinking level, for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
@@ -68,7 +68,7 @@ In T3 Code you choose the agent, the model and the thinking level for each role 
 
 - The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
 - Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
-- After the model you can write a thinking level, such as `high`. The lead passes it to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. A level needs the model before it. With no level, T3 Code picks its default level for that model. If the word is not a level that T3 Code lists for that model, the lead passes no level and tells you the word and the levels of that model.
+- After the model you can write a thinking level, such as `high`. The lead passes it to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. A level needs the model before it. With no level, the lead sets none, and a helper that starts through `delegate_task` runs at the default level of T3 Code for that model. If the word is not a level that T3 Code lists for that model, or if it has no model before it, the lead passes no level and tells you. The lead also tells you each more word that it skipped.
 - The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models, and in brackets after a model the thinking levels that T3 Code lists for it. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with ", and more". To switch, copy a name or a level from that section into the item of a role.
 - To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
 - You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
@@ -202,6 +202,7 @@ Runs 26 to 28 tested the thinking level in the agents file, on 2026-12-16, in th
 - Run 28: the item ended with `turbo`. The lead passed no level, and its report named the word and the six levels that the model accepts. The session record of Codex showed the effort `low`.
 - In each run the lead wrote the section `## Choices` with the levels in brackets after each model that has them, and changed no item of a role.
 - T3 Code shows the level of a helper only as the option that the lead passed. It has no field for the level that the helper ran with, so the runs read it from the session record of Codex.
+- After run 28, a review by GPT-6.2 Astra at `high`, with five subagents, changed six points. A research helper with a level starts through `delegate_task`. The lead searches for a model that the first answer of T3 Code left out. A level with no model before it is not used as the model. The text no longer says that a helper with no level runs at the default of T3 Code, because a helper through the subagent tool of the lead does not. The lead tells you every word that it skipped. The list of what was not tested no longer names a task that only asks for a review. No run used these points. A new session on Claude Fable 5.2 read the text after them and gave the call for nine items, with no helper started. Each answer was the one that the text means.
 - In runs 27 and 28, at `low`, the reviewer started no subagent and reviewed the points itself. Its reason was that the request to start helpers came from another agent. In run 26, at `high`, it started four subagents.
 
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
@@ -262,10 +263,10 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - The statuses `BLOCKED` and `NEEDS_CONTEXT`. No helper returned one.
 - The finish step: the project's own review skill, and a draft pull request.
 - A reviewer that cannot run, and a reviewer on the lead's own model.
-- A task that only asks a question, and a task that only asks for a review.
+- A task that only asks a question.
 - More than one coding helper, and a commit by the lead before the coding helper starts.
 - A small task with no request for helpers, with the final text. Run 4 used the first text.
-- Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked.
+- Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked, and in runs 26 to 28 the session records of Codex.
 - A context compaction in the middle of a run.
 - A large task. Every test task was small.
 - A message typed by a person.
