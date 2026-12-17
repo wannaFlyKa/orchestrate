@@ -26,6 +26,8 @@ A helper sees only its brief, not the lead's history. Every brief has five parts
 - Do not: the limits of this task
 - Return: the format of the answer
 
+A research or coding helper returns at most 60 lines. When its result can be longer, the brief names a folder for that helper alone. The helper writes its notes and the text of its sources into files there while it works, and returns each claim in one line, with the file and the line that hold its evidence. The lead never reads such a file in full. It searches the file for the claim that it checks. The brief asks for no report file, because in Claude Code the Write tool of a subagent refuses a Markdown file whose name starts with `report`, `summary`, `findings` or `analysis`, and tells the helper to return the text. A helper that meets such a refusal names the file and does not return its text.
+
 The first line of each answer is one status word:
 
 | Status word | What the lead does |
@@ -220,6 +222,14 @@ Runs 29 to 31 tested the small task, the task with no goal and the large task, o
 - After run 31, a review by GPT-6.2 Astra at `high`, with five subagents, changed nine points. Hard limit 2 no longer asks the brief of a part for the line of a helper. The lead writes `running` at the start of a part, `done` for `DONE` and `DONE_WITH_CONCERNS`, and `blocked` for any other end. It gives the final report when no part runs and no part can start, so a part that waits for a `blocked` part does not hold the report back. It uses the last message of a thread as the report when no report came. It does not ask about threads when your own words asked for them. A second large task in the same thread gets a file name with a number. A part that changes a repository starts in the project of that repository. A part that the lead does itself starts at step 2, so a small part needs no coding helper. The text no longer says that the plan file is outside every repository. No run used these points.
 - A new session on Claude Fable 5.2 then read the text and answered ten cases, with no helper and no thread started. Each answer was the one that the text means. One point changed after it: the brief of a part names the thread of the lead by the value of `T3CODE_THREAD_ID`. It also named points that are still open: the text gives no way from `blocked` back to `running`, and no status word for a part that the lead does itself.
 
+Run 32 tested a long result of a research helper, on 2026-12-17 with Claude Code 2.1.345. The lead was Claude Code on Claude Fable 5.2, in one new top-level thread of T3 Code with no project. It read the skill from a file and used a test folder in the place of `~/.config/orchestrate`. The task asked for 2 research helpers, one for the manual page of `git log` and one for that of `git diff`, with one entry for each option, and then for a comparison of 5 options that both pages have.
+
+- The lead started both helpers with `Agent`. Each brief named a folder for that helper alone, a file `entries.md` in it, and a return of at most 60 lines.
+- Each helper returned 42 lines, 3,979 and 4,800 bytes with the frame that Claude Code adds. The two files `entries.md` had 491 and 1,055 lines.
+- After the returns the lead made three shell calls on the files of the helpers: one that counted entries and names, one `grep -n -A4` for eight headings, and one `sed -n` for the lines of five options in the text of the pages. The largest answer had 110 lines. It read no file of a helper with its read tool.
+- Before this run, a subagent of Claude Code wrote test files with given names. The Write tool refused `findings.md`, `FINDINGS.md`, `findings-topic.md`, `report.md`, `Report-final.md`, `summary.md` and `analysis.md`, in a temporary folder and in the checkout, each with the words "Subagents should return findings as text, not write report files. Include this content in your final response instead." It wrote `notes.md`, `result.md`, `readme.md`, `topic-findings.md` and `findings.txt`. The same call in a session that is not a subagent wrote `findings.md`. The words of the refusal are in the program file of Claude Code, and in no hook or setting of the test machine.
+- A subagent whose brief named `findings.md` for its entries, with the text of the skill about a refused file, returned `BLOCKED` in 23 lines. It named the refused file and did not return the 59 entries that it had prepared.
+
 Run 18 had Claude Code alone as the lead, outside T3 Code, started with `claude -p`:
 
 - `printenv T3CODE_THREAD_ID` printed nothing, and the session had no T3 Code tool.
@@ -273,7 +283,8 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 ## What was not tested
 
 - A lead on Codex or on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
-- A research helper, on any host. No run needed one.
+- A research helper on a host other than T3 Code with a Claude Code lead. Run 32 had the only ones.
+- A long result of a coding helper, of a helper on Codex or on Pi, and of a helper that T3 Code starts as a thread. A research task with sources from the web. A lead that must write a long text from the files of its helpers.
 - The stop after round 3.
 - The statuses `BLOCKED` and `NEEDS_CONTEXT`. No helper returned one.
 - The finish step: the project's own review skill, and a draft pull request.

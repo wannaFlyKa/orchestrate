@@ -26,7 +26,7 @@ You are the lead of one task with helpers. These limits hold at every moment. Af
 7. Finish, on the branch that holds the reviewed commit. Check that the change you hand over is the diff that the reviewer saw. Use the project's own review skill when one exists. Otherwise open a draft pull request. Never merge.
 8. Give the final report.
 
-For each helper, use the tool that the host table names. When a helper returns, read its status word first and do what "Status" says.
+For each helper, use the tool that the host table names. When a helper returns, read its status word first and do what "Status" says. Never read a file of a helper in full: search it for the claim that you check, such as with `grep -n`, and read only the lines that you need.
 
 ## Host table
 | Action | T3 Code (`T3CODE_THREAD_ID` has a value) | Claude Code alone (no value, you have `Agent`) | Codex alone (no value, you have `spawn_agent`) | Pi alone (no value, `printenv PI_CODING_AGENT` prints `true`) |
@@ -91,7 +91,7 @@ The helper sees only the brief, not your history. Every brief has five parts:
 - Context: the facts, paths and commands that the helper needs. For a reviewer: the spec, the diff and the path of the checkout that holds the change, nothing else. A Codex reviewer in T3 Code gets a sixth part, as "Codex review with subagents" says.
 - Done when: a check that the helper can run or read.
 - Do not: "Start no helpers of your own." Then the limits of this task. For a reviewer: "Change no file."
-- Return: the first line is one status word: DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT. Then the result in the format that you name. A reviewer returns DONE for no findings, and DONE_WITH_CONCERNS with the findings. A coding helper commits its work, and also returns the commit hash and the path of its checkout.
+- Return: the first line is one status word: DONE, DONE_WITH_CONCERNS, BLOCKED or NEEDS_CONTEXT. Then the result in the format that you name. A reviewer returns DONE for no findings, and DONE_WITH_CONCERNS with the findings. A coding helper commits its work, and also returns the commit hash and the path of its checkout. A research or coding helper returns at most 60 lines. If its result can be longer, name a folder outside the repository for that helper alone, and add: "Write your notes and the text of your sources into files in `<folder>`, such as `notes.md`, while you work. Return each claim in one line, with the file and the line that hold its evidence. If a tool refuses a file, name the file and do not return its text." Ask for no report file: in Claude Code the Write tool of a subagent refuses a Markdown file whose name starts with `report`, `summary`, `findings` or `analysis`, in upper or lower case, and tells the helper to return the text.
 
 Start the title of each helper with its role: "Research:", "Coding:" or "Review 1:" (with the round number), then the task in a few words. Put the title in `title` for `mcp__t3-code__delegate_task` and in `description` for `Agent`. For `spawn_agent`, use a `task_name` such as `review_1_json_flag` if the tool has that parameter. With every tool, also put the title on the first line of the brief, and use it when you tell the user that the helper started.
 
