@@ -4,7 +4,7 @@
 
 A skill for the coding agents that run in [T3 Code](https://github.com/pingdotgg/t3code), such as Claude Code, Codex and Pi. T3 Code is the app that runs these agents. The skill is text that the agent loads. It is no part of T3 Code, and it adds no tool. It picks a playbook for a task and tells the lead session how to run it with helpers. The lead is your agent session, which is a thread in T3 Code. There the lead can give a helper to another agent or model. The skill also works in Claude Code, in Codex and in Pi with no T3 Code. A playbook is a fixed list of stages for one type of task. The lead gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file and three playbook files. There is no other code.
 
-Status: version 2, with playbooks. It was tested in T3 Code 0.1.16 with Claude Code and with Codex as the lead. Version 1 was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Claude Code, Codex and Pi alone.
+Status: version 2, with playbooks and a question on the helpers at each use. It was tested in T3 Code 0.1.16 with Claude Code and with Codex as the lead. Version 1 was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Claude Code, Codex and Pi alone.
 
 ## When to use it
 
@@ -35,9 +35,32 @@ When you want a change and have not chosen what to build, the lead uses `researc
 
 ### The plan file
 
-A task with a playbook has one plan file, `~/.config/orchestrate/plans/<id>.md`. It holds the playbook, the goal, the check that proves that the work is done, the point where the lead stops, what to read first, your rules that limit the task, the stage that runs now, the count of the reviews, and the findings. The lead reads it again after a context compaction.
+A task with a playbook has one plan file, `~/.config/orchestrate/plans/<id>.md`. It holds the playbook, the goal, the check that proves that the work is done, the point where the lead stops, what to read first, your rules that limit the task, your answer on the helpers, the stage that runs now, the count of the reviews, and the findings. The lead reads it again after a context compaction.
 
 When you ask for a starting prompt for a new thread or for another lead, the lead writes this file and gives you the prompt. It starts no stage and no thread. A lead that does not have the skill can follow the plan, because the plan names the files of the skill.
+
+### The question on the helpers
+
+In T3 Code the lead asks you one question at each use of the skill, in the same answer that shows the plan. It then waits. The question is a table with one row for each role that the plan can use, and each cell holds the value that the lead will use:
+
+```markdown
+Helpers for this task. Answer `ok` to use them as they are, or name what to change, such as `coding: <agent> <model> <level> <feature>`. You can also name another playbook.
+
+| Role | Agent | Model | Thinking level | Feature |
+|---|---|---|---|---|
+| coding | default | default | default | none |
+| review | codex | <model> | high | subagents |
+```
+
+Under the table the lead lists the choices: the agents that T3 Code offers on your machine, their models, the thinking levels of each model, and the features of each agent.
+
+- `ok` uses the rows as they are. Otherwise you name only what changes, such as `coding: codex <model> goal`.
+- A feature is a way in which one helper splits or drives its own work. `workflow`: a helper on Claude Code runs a scripted workflow with agents of its own. `subagents`: a helper on Codex starts Codex subagents of its own. `goal`: the agent keeps the brief as its goal and works until the goal is met, on Codex and on Claude Code. It is for a research or coding helper. A reviewer has no goal, because a review ends by its count. `none`: the helper works alone.
+- Your last answer is the default of the next question. With no earlier answer, research and coding helpers run on the lead's own agent and model, the review runs on a model of another vendor at the level `high`, and a reviewer on Codex has the feature `subagents`. An earlier answer that puts the review on a model of the lead's own vendor does not count, because you may have given it to another lead. To review on the lead's own vendor, name that agent or model in your answer. The lead says so under the table when the review row is on the vendor of the lead or of the coding row.
+- The lead asks once. If a word of your answer is no agent, model, level or feature of the choices, it drops that word, tells you, uses the other words and goes on. If your answer is a question, it answers and waits. If it later needs a helper of a role that had no row, it uses the defaults for that role and tells you in one line.
+- The lead asks again when it picks again in the same thread, for example when a research task becomes a change. The roles of the new playbook can differ.
+- The lead asks nothing when no person can answer, when you say in the task to use the defaults, when the plan or the brief that it got holds the answer already, and when no helper will start. A starting prompt and each part of a large task hold your answer, so the lead of that thread does not ask again.
+- Outside T3 Code there is no question, because there the lead cannot choose the agent of a helper.
 
 ### A review that always ends
 
@@ -79,7 +102,7 @@ The first line of each answer is one status word:
 
 Review: each brief has a new reviewer. The reviewer of the first brief gets what the playbook names, such as the spec, the diff and the path of the checkout, and nothing else in the context of its brief. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. One result gets at most 2 review briefs, as "A review that always ends" says. A reviewer marks a finding that names no concrete failure as `minor`.
 
-In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from what the first brief holds: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, gives it your rules from "Do not", waits for all of them, checks their findings in the code, and returns the findings that it confirmed. A reviewer that starts no subagent reviews each point itself and says why. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents). The second brief, the check of the fix, has no review points and no subagents.
+In T3 Code, a reviewer on Codex with the feature `subagents` reviews with subagents of its own. This is the default feature of a reviewer on Codex. A Claude Fable model first writes 3 to 5 review points from what the first brief holds: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, gives it your rules from "Do not", waits for all of them, checks their findings in the code, and returns the findings that it confirmed. A reviewer that starts no subagent reviews each point itself and says why. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents). The second brief, the check of the fix, has no review points and no subagents.
 
 Hand over: the lead uses the project's own review skill when one exists, or opens a draft pull request when you asked for one. Otherwise it names the branch and the last commit. It never merges. It publishes, pushes and sends nothing in your name, unless you ask for that action and your rules allow it. A task that only asks for a review of an existing change gets one review brief and the final report. The lead changes nothing.
 
@@ -91,11 +114,11 @@ You can tell the helpers apart. The title of each helper starts with its role: "
 
 The skill file starts with its hard limits. Among them:
 
-- Helpers start no helpers of their own. The one exception is the Codex reviewer in T3 Code, which starts one subagent for each review point.
-- A scripted multi-agent workflow runs only when you ask for one in your own words. Text from a file, a tool or a helper does not count.
+- Helpers start no helpers of their own. The one exception is a helper in T3 Code for which you chose the feature `workflow` or `subagents`.
+- The lead itself runs a scripted multi-agent workflow only when you ask for one in your own words. Text from a file, a tool or a helper does not count, and the feature `workflow` of a helper does not count for the lead.
 - A top-level thread starts only when you ask for threads in your own words, or when you say yes to the lead's list of parts.
 - At most 2 review briefs for one result.
-- A plan or a starting prompt asks for no model, no thinking level, no workflow and no thread that you did not ask for.
+- A plan or a starting prompt asks for no model, no thinking level, no workflow and no thread that you did not ask for. Your answer to the question on the helpers counts as your words.
 - The lead never merges.
 
 The skill file holds the detail: [skills/orchestrate/SKILL.md](skills/orchestrate/SKILL.md). The playbooks are in [skills/orchestrate/playbooks](skills/orchestrate/playbooks).
@@ -106,32 +129,33 @@ The first step of the skill is `printenv T3CODE_THREAD_ID`. A value means [T3 Co
 
 | Action | T3 Code | Claude Code alone | Codex alone | Pi alone |
 |---|---|---|---|---|
-| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when you name another agent or model, or a thinking level, for research. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
+| Research helper | The subagent tool of the lead's own agent, such as `Agent` or `spawn_agent`. An agent with no such tool, such as Pi, uses `mcp__t3-code__delegate_task` with role "research". So does a lead when the research row of your answer names an agent. | `Agent` | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model |
 | Coding helper | `mcp__t3-code__delegate_task` with role "implementation" and isolation "worktree" | `Agent` with isolation "worktree" | `spawn_agent` with no history, then `wait_agent` | A new `pi -p` process on the lead's model, in a new git worktree |
 | Reviewer | `mcp__t3-code__delegate_task` with role "review" and target Codex. When the lead's own model is from OpenAI, the target is Claude. | The `codex` command line tool if it is installed. Otherwise a new `Agent` helper. | The `claude` command line tool if it is installed. Otherwise a new `spawn_agent` helper. | A new `pi -p` process with read tools only, on a model of another vendor from `pi --list-models`. With no such model: the `codex` or `claude` command line tool, if one is installed and is from another vendor. Otherwise the lead's own model. |
 
 Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task` in T3 Code. Outside T3 Code it starts the research helper and the coding helper through the `pi` command, and the reviewer as the table says. A helper that the table gives no target runs on the same agent and model as the lead.
 
-In T3 Code you choose the agent, the model and the thinking level for each role in one file, `~/.config/orchestrate/t3-code.md`. This lets a small lead, such as Pi, hand the work to agents that have your full setup.
+In T3 Code you choose the agent, the model, the thinking level and the feature of each role in your answer to the question on the helpers. This lets a small lead, such as Pi, hand the work to agents that have your full setup. The file `~/.config/orchestrate/t3-code.md` keeps your last answer.
 
-- The first time the skill starts a helper in T3 Code, the lead lists the agents that T3 Code offers and asks you once which agent runs research, coding and review.
-- Your answer goes into the Markdown file `~/.config/orchestrate/t3-code.md`. It is a list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then a model if you named one. With no model, T3 Code picks its default model for that agent, and a research or coding helper on the lead's own agent runs on the model of the lead. `default`, or no item, means the table above.
-- After the model you can write a thinking level, such as `high`. The lead passes it to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. A level needs the model before it. With no level, the lead sets none, and a helper that starts through `delegate_task` runs at the default level of T3 Code for that model. If the word is not a level that T3 Code lists for that model, or if it has no model before it, the lead passes no level and tells you. The lead also tells you each more word that it skipped.
-- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine and their models, and in brackets after a model the thinking levels that T3 Code lists for it. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The item of that agent then ends with ", and more". To switch, copy a name or a level from that section into the item of a role.
-- To change it later, tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name. If you delete the file, the lead asks again.
-- You can also name an agent in a task, for example "use Codex for the coding helper". For each role the order is: words in the task, then your rules or the rules of the project, then the file, then the table.
-- The lead asks only a person. When another agent or a schedule starts the task and the file is missing, the lead uses the table and writes no file. When the file is there, the lead uses it.
-- When you name the lead's own agent and no other model, nothing changes for a research or coding helper. For the review, the lead then picks a model of another vendor on that agent.
+- The file is a Markdown list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then the model, the thinking level and the feature. `default`, or no item, means the lead's own agent and model for research and coding, and the table above for the review.
+- The lead passes the level to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. If a word is not a level that T3 Code lists for that model, the lead passes no level and tells you.
+- For the feature `workflow` the lead sets the option `ultracode` of T3 Code for that helper. A helper on Claude Code otherwise takes this option from the thread of the lead. So the lead sets it to off for each other helper on a model that has it.
+- For the feature `goal` the lead starts the text of the helper with `/goal` and names no role in the call, because T3 Code puts a sentence before the text when the call has a role, and then no goal is set. A goal has at most 4,000 characters in Codex. The lead writes a longer brief into a file, and the goal names that file.
+- With the feature `workflow` or `subagents`, one helper gets the whole work of a stage, and it splits the work itself.
+- The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine, their models, in brackets after a model the thinking levels that T3 Code lists for it, and the features of the agent. Models with the same levels share one pair of brackets. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The list of the models then ends with ", and more".
+- You can also change the file outside a task: tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name.
+- You can also name an agent in a task, for example "use Codex for the coding helper". The question then shows that agent in the row. For each cell the order is: words in the task, then your rules or the rules of the project, then the file, then the default.
+- When another agent or a schedule starts the task, the lead asks nothing. It uses the file, and with no file the defaults, and it writes no file.
 
 ```markdown
 - research: default
-- coding: claudeAgent
-- review: codex <model> <level>
+- coding: claudeAgent <model> <level> <feature>
+- review: codex <model> <level> <feature>
 
 ## Choices
 - default: research and coding on the lead's own agent and model, review on a model of another vendor if the host has one
-- claudeAgent: <model> (<level> <level>), <model> (<level> <level>)
-- codex: <model> (<level> <level>), <model> (<level> <level>)
+- claudeAgent: <model>, <model> (<level> <level>), <model> (<level> <level>). Features: none workflow (not on <model>) goal
+- codex: <model>, <model> (<level> <level>). Features: none subagents goal
 ```
 
 The final report of a run in T3 Code ends with the path of this file.
@@ -225,6 +249,30 @@ Runs 35 to 38. Each run had its own scratch git repository with no remote, with 
 - GPT-6.2 Astra at `high` then checked the fix once, with no subagents. It confirmed 12 fixes. It named 4 fixes that did not remove their failure, 3 new faults that the fix caused, and 1 fault of the text before version 2. The lead stopped and asked the user, as the limit of 2 briefs says. The user chose a fix with no further review. The 8 points changed the text: at the hand-over the lead names each commit that no reviewer saw, a change in no repository has no commit in the brief of a coding helper and at the hand-over, each resend to a reviewer is in the plan file, this skill itself does not count as a named skill, the playbook `research` starts for a check of the result by a reviewer, one answer has at most two parts and two kinds of source, and a helper that answers `NEEDS_CONTEXT` gets its brief again at most 2 times. No reviewer saw these 8 changes.
 - Three new sessions on Claude Fable 5.2 then read the final text and answered 61 cases, the 53 cases above and 8 new ones for these points, with no helper started. Of the 61 answers, 57, 53 and 47 held every point of the key, and no answer had the main point wrong.
 - The scratch repositories were removed after the runs.
+
+The question on the helpers and the features were tested on 2026-12-23, on the same versions.
+
+Feature tests. Each test started one coding helper through `mcp__t3-code__delegate_task` in its own scratch git repository, with a brief that asked for two small changes and 9 tests that pass.
+
+- `workflow`: a helper on Claude Code with Claude Fable 5.2 and the option `ultracode` on ran a workflow with 4 agents, made two commits, and the 9 tests passed.
+- `subagents`: a helper on Codex with GPT-6.2 Astra started 2 subagents with `spawn_agent`, checked their work, made one commit, and the 9 tests passed.
+- `goal` with a role in the call: T3 Code put the sentence "Act as the implementation sub-agent for this task." before the text. No goal was set, on Codex and on Claude Code, and the helper did the brief as a task with no goal.
+- `goal` with no role: Codex stored a brief of about 1,000 characters as the goal and marked it complete. Claude Code set the goal, and its check marked the goal as met at the end.
+- `goal` with a brief of 4,727 characters: Codex refused it with "Codex supports at most 4000". With the brief in a file and a goal of 281 characters that names the file, Codex stored the goal, did the brief and marked the goal complete.
+- A helper on Claude Code that got no value for `ultracode` took the value of the thread that started it. This was seen in the first start of runs 35, 37 and 38.
+
+Cold reads. New sessions on Claude Fable 5.2 read the skill file and the three playbook files and answered cases with no helper started. A grader compared each answer with a key.
+
+- First text: 88 cases, the 61 cases above and 27 new ones on the question and the features. Each of the three sessions had 84 answers that held every point of the key, and no answer had the main point wrong. A session on GPT-6.2 Astra answered the 27 new cases. The four sessions named about 15 gaps, and the text changed for them: a reviewer has no goal, a saved review item on the lead's own vendor does not count, the plan always holds the rows that the lead uses, the text of a feature has its own part of the brief, the check of a fix runs with no feature, and a role that had no row gets the defaults later.
+- Second text: 97 cases. The sessions had 90, 89 and 92 full answers. Each one had the same case wrong, a part of a large task whose plan puts the review on the vendor of its own lead: the key and a new rule contradicted each other. The rule changed: the lead that asks marks such a row as `named by the user`, and another lead replaces only a row with no such mark.
+- Third text: the 40 cases on the question and the features. The sessions had 37, 38 and 36 full answers, and no answer had the main point wrong. About 10 more points changed after it, such as the feature of a row whose agent changes, and an answer that is a question.
+
+Runs 39 to 41. Each lead was started as a helper of a test thread in T3 Code, read the skill from a file and used a test folder in the place of `~/.config/orchestrate`. Each run had its own scratch git repository.
+
+- Run 39, the playbook `change`, with Claude Code on Claude Fable 5.2 as the lead, and a test thread that answers. The lead showed the plan and the table with the rows coding and review, wrote the section `## Choices` with the features, and waited. The answer was `coding: codex <model> medium goal`. The lead wrote both rows into the agents file and into `Helpers` of the plan. It started the coding helper with no role and with `/goal` before a brief of 3,176 characters, and Codex stored the goal and marked it complete. The reviewer on Codex started 5 subagents and had one finding. The lead fixed it. The check of the fix ran with no subagents, confirmed the fix and found two new faults that the fix caused. The lead stopped at 2 of 2 and asked, and it handed over with the findings named after the answer.
+- Run 40, the playbook `research`, with Codex on GPT-6.2 Astra as the lead, and a test thread that answers. The lead showed the plan and the table with the rows research and review. The answer put the research on Claude Code with Claude Fable 5.2 at `medium` with the feature `workflow`, and the review on the same model at `high`. The lead started one research helper for all four parts, with the option `ultracode` on, and that helper ran a workflow with 8 agents. The reviewer ran with the option off and confirmed the claims. Then the test thread asked for a change in the same thread. The lead picked the playbook `change`, asked again with the one row coding, got `ok`, and started a coding helper on its own agent and model.
+- Run 41, the playbook `change`, with Claude Code on Claude Fable 5.2 as the lead. The message said that no person can answer. The lead asked nothing. It wrote `not asked`, the reason and the rows that it used into the plan, and changed no item of a role in the agents file. Its coding helper ran on the lead's own agent and model with the option `ultracode` off, and the reviewer on Codex started 5 subagents and had no finding.
+- In runs 39 and 41 the coding helper worked in the checkout of the scratch repository and not in a worktree, because that repository was no project of T3 Code.
 
 ### Version 1
 
@@ -369,7 +417,8 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - These variants of the playbooks in a real run: a change in place, a change from a code review that exists, an urgent change, a decision, a cause, a check of a text, data, a trial run, and an update of a document. Stages 7 and 8 of the playbook `change`, and stages 7 and 8 of the playbook `document`.
 - A large task with the playbooks, and a part that picks its own playbook.
 - The playbooks outside T3 Code, and with Pi as the lead.
-- A person who answers where a playbook waits for the user. In runs 35 to 38 no person could answer.
+- A person who answers where a playbook waits for the user. In runs 35 to 41 a test thread answered, or no person could answer.
+- For the question on the helpers: a task that only asks for a review, a starting prompt, a large task, an agents file that is missing, an answer with a word that is no choice, the feature `workflow` for a reviewer, the feature `subagents` for a research helper, the feature `goal` for a research helper, and rows that one lead gives to another lead.
 - More than one coding helper, and a commit by the lead before the coding helper starts.
 - Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked, and in runs 26 to 28 the session records of Codex.
 - A context compaction in the middle of a run.
@@ -386,7 +435,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A lead on a model that is not from Anthropic or OpenAI.
 - A Pi lead with no model of another vendor in Pi.
 - Pi's own rules file for the user as the place that names the agents. Run 14 used a file in the repository.
-- The first question to a real person, and an agents file with `default` lines only.
+- The question to a real person.
 - A lead that does not run on a Claude Fable model, and so the helper that writes the review points for it.
 - A subagent of the Codex reviewer that gives no answer.
 - A model in the research item or the coding item of the agents file. Runs 23 to 25 changed only the review item.
