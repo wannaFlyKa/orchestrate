@@ -2,7 +2,7 @@
 
 # orchestrate
 
-A skill that picks a playbook for a task and tells a lead session how to run it with helpers. The lead is your agent session in Claude Code, Codex, Pi or T3 Code. A playbook is a fixed list of stages for one type of task. The lead gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file and three playbook files. There is no other code.
+A skill for the coding agents that run in [T3 Code](https://github.com/pingdotgg/t3code), such as Claude Code, Codex and Pi. T3 Code is the app that runs these agents. The skill is text that the agent loads. It is no part of T3 Code, and it adds no tool. It picks a playbook for a task and tells the lead session how to run it with helpers. The lead is your agent session, which is a thread in T3 Code. There the lead can give a helper to another agent or model. The skill also works in Claude Code, in Codex and in Pi with no T3 Code. A playbook is a fixed list of stages for one type of task. The lead gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file and three playbook files. There is no other code.
 
 Status: version 2, with playbooks. It was tested in T3 Code 0.1.16 with Claude Code and with Codex as the lead. Version 1 was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Claude Code, Codex and Pi alone.
 

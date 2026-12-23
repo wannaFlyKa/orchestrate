@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "orchestrate",
-  "description": "A skill that picks a playbook for a task (change, research or document) and tells a lead session how to run it with research, coding and review helpers, in Claude Code, Codex, Pi or T3 Code.",
+  "description": "A skill for the coding agents that run in T3 Code, such as Claude Code, Codex and Pi. It picks a playbook for a task (change, research or document) and tells the lead session how to run it with research, coding and review helpers. It also works in each of these agents with no T3 Code.",
   "author": {
     "name": "Yao Bian",
     "url": "https://github.com/wannaFlyKa"
