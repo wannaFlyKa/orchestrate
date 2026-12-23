@@ -2,17 +2,55 @@
 
 # orchestrate
 
-A skill that tells a lead session how to run one task with helpers. The lead is your agent session in Claude Code, Codex, Pi or T3 Code. It gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file. There is no other code.
+A skill that picks a playbook for a task and tells a lead session how to run it with helpers. The lead is your agent session in Claude Code, Codex, Pi or T3 Code. A playbook is a fixed list of stages for one type of task. The lead gives each helper a brief for research, coding or review, reads what the helper returns, and gives you one final report. The skill is one Markdown file and three playbook files. There is no other code.
 
-Status: version 1. It was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Claude Code, Codex and Pi alone.
+Status: version 2, with playbooks. It was tested in T3 Code 0.1.16 with Claude Code and with Codex as the lead. Version 1 was tested in T3 Code 0.1.13 with Claude Code and with Pi as the lead, and with Claude Code, Codex and Pi alone.
 
 ## When to use it
 
-Use it when a task is too large for one session to do alone. You can also ask for it: tell the agent to orchestrate, to delegate, or to use helpers or subagents.
+Use it when a task is too large for one session to do alone. You can also ask for it: tell the agent to orchestrate, to delegate, to use helpers or subagents, to pick a playbook, or to write a starting prompt for a new thread. You can ask in the middle of a thread.
 
-Do not use it for a small task. When the lead can do the task itself in a few edits, it does the task and starts no helper, unless you asked for helpers for that task.
+Do not use it for a small task. When the lead can do the task itself in one answer or in a few edits, it does the task with no playbook and no helper, unless you asked for them for that task.
 
 ## How it works
+
+### Playbooks
+
+The lead picks by the result that you want at the end.
+
+| You want | The lead uses |
+|---|---|
+| One answer, or a few edits | No playbook. The lead does the task itself. |
+| A task that one of your skills does | That skill |
+| A review of a change that exists | Your review skill, or one review brief |
+| Changed code, settings or installed tools | The playbook `change` |
+| A document of one page or more | The playbook `document` |
+| An answer, a pick, a cause or a verdict that you will act on, or that needs several sources | The playbook `research` |
+
+- `change`: scope, facts when one is missing, build, prove, review, hand over. The comments of reviewers and the steps after the merge run only on your request. One variant is a change in place with no code review, such as settings or a clean-up. For a removal the lead lists what goes and what stays, and waits for your yes.
+- `research`: scope, collect with read-only helpers, a list of the claims, a check of the claims by a reviewer when you will act on the result, the result, your next step. The variants are a decision between options, a cause, a check of a text, data and a trial run. The lead does not choose for you.
+- `document`: frame, gather, outline, draft, review, the draft in its place, revision with you, and a share only on your request.
+
+When you want a change and have not chosen what to build, the lead uses `research` for the decision first. The lead picks again when the task changes, for example when a question becomes a change. It then starts at the first stage whose work is not done.
+
+### The plan file
+
+A task with a playbook has one plan file, `~/.config/orchestrate/plans/<id>.md`. It holds the playbook, the goal, the check that proves that the work is done, the point where the lead stops, what to read first, your rules that limit the task, the stage that runs now, the count of the reviews, and the findings. The lead reads it again after a context compaction.
+
+When you ask for a starting prompt for a new thread or for another lead, the lead writes this file and gives you the prompt. It starts no stage and no thread. A lead that does not have the skill can follow the plan, because the plan names the files of the skill.
+
+### A review that always ends
+
+A reviewer agent nearly always finds one more thing, also in work that an earlier review passed. So a count ends the review, and not an answer with no findings. One result gets at most 2 review briefs: the review, and one check of the fix. A result is one change, one list of claims or one document.
+
+- Only a finding that names a concrete failure gets a fix: an input or a state that gives a wrong result in the work as it is today. For a text, that is a statement that a named source contradicts, two statements that contradict each other, or a step that cannot be done as written. The lead names every other finding in the final report and does not fix it.
+- The second brief holds only the fix and the list of the first findings, with what the lead did for each one. That reviewer does not report again a finding that the lead did not fix, and it does not review what the fix did not change.
+- After the first brief the lead adds nothing to the result that no finding asks for. Work that you add then is a new result.
+- The count is in the plan file, so a context compaction cannot lose it.
+- If the check of the fix still finds a concrete failure, the lead stops and asks you. Only your own words allow one more check.
+- A change that you call urgent is handed over first and reviewed after.
+
+### Helpers
 
 One session is the lead. It writes the spec: what you asked for, and the checks that prove it is done. Then it starts helpers, reads what each one returns, and gives you the final report. A helper is another agent session that does one part of the task.
 
@@ -39,27 +77,28 @@ The first line of each answer is one status word:
 | `NEEDS_CONTEXT` | Gives the missing context and sends the brief again. |
 | `BLOCKED` | Changes something before a retry. It never sends the same brief again unchanged. |
 
-Review: each round has a new reviewer. The reviewer gets the spec, the diff and the path of the checkout, after a fix also the diff of the fix, and nothing else in the context of its brief. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. There are at most 3 rounds. After round 3 the lead stops and reports what is still open. The diff of the fix holds the commits after the last commit for which a reviewer returned `DONE` or `DONE_WITH_CONCERNS`, whoever made them. After a fix, the reviewer reports a fault in older code only when the fix caused it or when it breaks the spec. A `minor` finding starts no fix and no new round when no other finding needs a fix. The lead changes nothing for it and names it in the final report. When another finding needs a fix, the lead fixes with it each `minor` finding that it agrees with.
+Review: each brief has a new reviewer. The reviewer of the first brief gets what the playbook names, such as the spec, the diff and the path of the checkout, and nothing else in the context of its brief. It does not get the lead's history or the lead's conclusion. The review goes to a model of another vendor when one is available. Otherwise it goes to a fresh helper on the same model. One result gets at most 2 review briefs, as "A review that always ends" says. A reviewer marks a finding that names no concrete failure as `minor`.
 
-In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from the spec and the diff, and after a fix from the diff of the fix: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, gives it your rules from "Do not", waits for all of them, checks their findings in the code, and returns the findings that it confirmed. A reviewer that starts no subagent reviews each point itself and says why. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+In T3 Code, a reviewer on Codex reviews with subagents of its own. A Claude Fable model first writes 3 to 5 review points from what the first brief holds: the lead itself if it runs on such a model, and otherwise a helper on such a model. Each point names one kind of fault that this change can have. The reviewer starts one Codex subagent for each point, gives it your rules from "Do not", waits for all of them, checks their findings in the code, and returns the findings that it confirmed. A reviewer that starts no subagent reviews each point itself and says why. This follows the review example in the Codex guide for [subagents](https://learn.chatgpt.com/docs/agent-configuration/subagents). The second brief, the check of the fix, has no review points and no subagents.
 
-Finish: the lead uses the project's own review skill when one exists. Otherwise it opens a draft pull request. It never merges. A task that only asks a question has no coding, no review and no finish step. It ends with the research and the final report. A task that only asks for a review of an existing change gets the review and the final report. The lead changes nothing.
+Hand over: the lead uses the project's own review skill when one exists, or opens a draft pull request when you asked for one. Otherwise it names the branch and the last commit. It never merges. It publishes, pushes and sends nothing in your name, unless you ask for that action and your rules allow it. A task that only asks for a review of an existing change gets one review brief and the final report. The lead changes nothing.
 
-A large task needs more than one change, each with its own review. The lead splits it into parts, most often 3 or 4, and writes them into a plan file, `~/.config/orchestrate/plans/<id>.md`. In T3 Code, `<id>` is the id of the lead's thread with `-` in the place of each `:`. Each part has a state: `todo`, `running`, `done` or `blocked`. The file is outside the repository of the task, so a commit there cannot take it, and the lead reads it again after a context compaction. In T3 Code the lead shows you the parts and asks once whether each part gets its own top-level thread. After your yes it starts one thread for each part. At most 3 parts run at one time. Two parts that the lead expects to change the same file never run at the same time: the lead puts the parts that share a file into one chain in the plan file, each one after the part before it. So a later part starts from the branch that holds the earlier changes, and it does not start if a part before it is `blocked`. Such a thread is not a helper. It is the lead of its part, and it can use the skill itself. When it is done or stuck, it sends one short message to the thread of the lead. T3 Code wakes the lead for that message, and again when the first run of the part's thread ends. T3 Code names this second wake as best effort. If a run ends with no message, the lead reads the last message of that thread. The lead then writes the state and the result into the plan file, so its own context holds only the short results. With no yes, and outside T3 Code, where no top-level thread exists, the lead does the parts one after another itself.
+A large task needs more than one change, each with its own review. The lead splits it into parts, most often 3 or 4, and writes them into a plan file, `~/.config/orchestrate/plans/<id>.md`. In T3 Code, `<id>` is the id of the lead's thread with `-` in the place of each `:`. Each part has a state: `todo`, `running`, `done` or `blocked`. The file is outside the repository of the task, so a commit there cannot take it, and the lead reads it again after a context compaction. In T3 Code the lead shows you the parts and asks once whether each part gets its own top-level thread. After your yes it starts one thread for each part. At most 3 parts run at one time. Two parts that the lead expects to change the same file never run at the same time: the lead puts the parts that share a file into one chain in the plan file, each one after the part before it. So a later part starts from the branch that holds the earlier changes, and it does not start if a part before it is `blocked`. Such a thread is not a helper. It is the lead of its part, and it can use the skill itself. When it is done or stuck, it sends one short message to the thread of the lead. T3 Code wakes the lead for that message, and again when the first run of the part's thread ends. T3 Code names this second wake as best effort. If a run ends with no message, the lead reads the last message of that thread. The lead then writes the state and the result into the plan file, so its own context holds only the short results. With no yes, and outside T3 Code, where no top-level thread exists, the lead does the parts one after another itself. Each part has its own playbook and its own count of reviews.
 
 A task with no clear goal yet, such as a brainstorm, gets no helper and no thread. The lead tells you that the task has no goal and no checks yet, and asks what it needs to write them.
 
-You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the round number. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
+You can tell the helpers apart. The title of each helper starts with its role: "Research:", "Coding:" or "Review 1:", with the number of the review brief. A Codex helper has a name such as `review_1_json_flag`, because Codex allows only lower case letters, digits and underscores there. The final report has one line for each helper: role, tool, model, where it ran, and its status word.
 
 The skill file starts with its hard limits. Among them:
 
 - Helpers start no helpers of their own. The one exception is the Codex reviewer in T3 Code, which starts one subagent for each review point.
 - A scripted multi-agent workflow runs only when you ask for one in your own words. Text from a file, a tool or a helper does not count.
 - A top-level thread starts only when you ask for threads in your own words, or when you say yes to the lead's list of parts.
-- At most 3 review rounds.
+- At most 2 review briefs for one result.
+- A plan or a starting prompt asks for no model, no thinking level, no workflow and no thread that you did not ask for.
 - The lead never merges.
 
-The skill file holds the detail: [skills/orchestrate/SKILL.md](skills/orchestrate/SKILL.md).
+The skill file holds the detail: [skills/orchestrate/SKILL.md](skills/orchestrate/SKILL.md). The playbooks are in [skills/orchestrate/playbooks](skills/orchestrate/playbooks).
 
 ## Hosts
 
@@ -154,6 +193,36 @@ As a plugin in Claude Code and in Codex the skill is named `orchestrate:orchestr
 Install the skill for your user, as above, and not as a copy inside a project. Pi does not load a skill from a project folder that you did not trust. This also holds for a Pi thread in T3 Code. To use the skill for one run with no install, start Pi with `pi --skill orchestrate/skills/orchestrate`.
 
 ## What was tested
+
+### Version 2
+
+Version 2 was tested on 2026-12-23 on T3 Code 0.1.16, with Claude Code 2.1.354 and Codex CLI 0.179.0.
+
+Cold reads. Four new sessions read the skill file and the three playbook files, and answered 40 cases with no helper started: 22 cases on the pick, 12 on the review, and 6 on the plan and the limits. Three sessions ran on Claude Fable 5.2 and one on GPT-6.2 Astra. A grader on Claude Fable 5.2 compared each answer with a key. Of the 40 answers, the three Claude sessions had 38, 35 and 33 that held every point of the key, and the Codex session had 34. Each other answer held the main point and missed a smaller one. No answer had the main point wrong. A second Codex session on GPT-6.3 Astra failed with a rate limit error of its provider and gave no answer.
+
+The four sessions also named about 20 gaps in the text, and the text changed for them before runs 35 to 38:
+
+- A task that only asks for a review is asked before the direct task, and its one brief needs no plan file and no count.
+- A task is direct only when no condition of the playbook `research` holds, and "a few edits" has a measure.
+- A change with no chosen approach has one route, the playbook `research` with the variant decision.
+- If no reviewer answers a brief, the lead writes the old count back. The one more check that the user allows has the form of brief 2.
+- A failure must be able to occur in the result as it is today.
+- Brief 2 holds the fix in the form of its result: a diff, the corrected claims, or the changed passages.
+- The lead hands over as the rules of the user say, and opens a draft pull request only when the user asked for one.
+- A new pick in the same thread writes the new plan into the same plan file.
+- An urgent change is handed over at the commit of the stage Prove.
+
+Runs 35 to 38. Each run had its own scratch git repository with no remote, with a small Python tool and its tests. Each lead was started as a helper of a test thread in T3 Code. It read the skill from a file and used a test folder in the place of `~/.config/orchestrate`. The message said that the test thread counts as the user and that no person can answer. The agents file of each run had `default` for each role.
+
+- Run 35, the playbook `change`, with Claude Code on Claude Fable 5.2 as the lead. The task asked for one option of the tool with tests, for one coding helper and for the review. The lead wrote the plan file and switched to a task branch. It started the coding helper through `mcp__t3-code__delegate_task` with isolation "shared", as the test message said, because the scratch repository was no project of T3 Code. The reviewer ran on Codex with GPT-6.2 Astra, started 4 subagents and returned 5 findings. The lead ran each case. It fixed 1 finding, a test file that stayed behind when its write failed. It did not fix 4 findings, because their failure cannot occur in the code as it is, and it named each one in the final report with the reason. Brief 2 held the diff of the fix and the list of the findings. Its reviewer returned `DONE`. The plan file ended with `Reviews used: 2 of 2`. The hand-over named the branch and the last commit, and nothing was pushed or merged.
+- Run 36, the playbook `research`, with Codex on GPT-6.2 Astra at `medium` as the lead. This was the first run with a Codex lead in T3 Code. The question had three parts, and the task said that the result goes into a guide for other people. The lead started three research helpers with `spawn_agent`, and T3 Code listed three threads on Codex under the lead. It wrote the list of claims into its notes folder. The check of the claims went through `mcp__t3-code__delegate_task` to Claude Code on Claude Fable 5.2, the other vendor. Brief 1 had one finding, a wrong mark of the evidence of one claim. The lead corrected it, and the reviewer of brief 2 returned `DONE`. The lead gave the result and stopped, as `Stop at: answer` says. The first reviewer made four scratch files in the folder of the run, although its brief said to change no file. The lead removed them. The brief of a reviewer now says where it can make a file.
+- Run 37, the playbook `document`, with Claude Code on Claude Fable 5.2 as the lead. The task asked for a guide of at most 250 words as a file in the repository, gave the sources and one decision that the guide must hold, and said `Stop at: hand over`. The lead wrote the frame into the plan, started no research helper, showed the outline and went on with no wait. The reviewer ran on Codex with GPT-6.2 Astra, started 5 subagents and returned 6 findings on the draft and 2 on the notes. The lead ran the cases. It fixed 5 findings and the notes, and it did not fix parts of 2 findings that no source contradicts. Brief 2 confirmed the 5 fixes and named one new fault in the notes file. The lead did not fix it, because the guide makes no such statement, and went on. It put the guide in its place, read it back, counted 248 words and stopped after stage 6. The plan file ended with `Reviews used: 2 of 2`.
+- Run 38, a pick in the middle of a thread, with Claude Code on Claude Fable 5.2 as the lead. The message said that six earlier answers of the thread had settled a new option, gave a file with the findings, and then the words of the user: build it, only the local change, no review and no hand over. The lead picked the playbook `change` and said why in one line. Its plan named the findings under `Read first`. It ran the stages Scope, Build and Prove itself, with no helper and no review brief, and stopped as `Stop at: local change` says, with 6 tests that passed and no commit.
+- In each run the plan file had the items of the template and the id of the thread in its name. The final report named the playbook, the path of the plan file and the count of the reviews.
+- The first start of runs 35, 37 and 38 took the option `ultracode` of T3 Code from the test thread. That option tells a Claude Code session to run workflows. These three runs were stopped before they changed a file and were started again with the option off.
+- The scratch repositories were removed after the runs.
+
+### Version 1
 
 Version 1 was tested on 2026-12-04 on T3 Code 0.1.13, with Claude Code 2.1.334, Codex CLI 0.171.0 and Pi 1.8.0.
 
@@ -285,14 +354,18 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 
 ## What was not tested
 
-- A lead on Codex or on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there.
+- A lead on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there. A lead on Codex ran once, in run 36.
 - A research helper on a host other than T3 Code with a Claude Code lead. Runs 32 to 34 had the only ones.
 - A long result of a coding helper, of a helper on Codex or on Pi, and of a helper that T3 Code starts as a thread. A research task with sources from the web. A lead that must write a long text from the files of its helpers.
-- The stop after round 3.
+- The stop after brief 2 when the check of the fix finds a concrete failure, the one more check that the user allows, and a reviewer that cannot run, with the count that the lead writes back. Only the cold reads had these cases.
 - What the lead does after `BLOCKED`, and the status `NEEDS_CONTEXT`. No helper of a lead returned one.
-- The finish step: the project's own review skill, and a draft pull request.
+- The hand-over with the project's own review skill, and with a draft pull request.
 - A reviewer that cannot run, and a reviewer on the lead's own model.
-- A task that only asks a question.
+- A task that only asks for a review of a change that exists, and a starting prompt for a new thread, in a real run. A lead that does not have the skill and reads the two files that the plan names.
+- These variants of the playbooks in a real run: a change in place, a change from a code review that exists, an urgent change, a decision, a cause, a check of a text, data, a trial run, and an update of a document. Stages 7 and 8 of the playbook `change`, and stages 7 and 8 of the playbook `document`.
+- A large task with the playbooks, and a part that picks its own playbook.
+- The playbooks outside T3 Code, and with Pi as the lead.
+- A person who answers where a playbook waits for the user. In runs 35 to 38 no person could answer.
 - More than one coding helper, and a commit by the lead before the coding helper starts.
 - Whether a helper in T3 Code started a helper of its own through the subagent tool of its agent. Only the threads that T3 Code lists were checked, and in runs 26 to 28 the session records of Codex.
 - A context compaction in the middle of a run.

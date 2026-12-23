@@ -1,6 +1,6 @@
 {
   "name": "orchestrate",
-  "description": "A skill that tells a lead session how to run one task with research, coding and review helpers, in Claude Code, Codex, Pi or T3 Code.",
+  "description": "A skill that picks a playbook for a task (change, research or document) and tells a lead session how to run it with research, coding and review helpers, in Claude Code, Codex, Pi or T3 Code.",
   "author": {
     "name": "Yao Bian",
     "url": "https://github.com/wannaFlyKa"
