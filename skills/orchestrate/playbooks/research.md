@@ -1,5 +1,5 @@
 # Playbook: research
-The result is an answer, a pick between options, a cause or a verdict, with its sources. This playbook only reads: change no file outside your notes folder, install nothing and post nothing. The one exception is the variant trial. Do the stages in order. The word in brackets says who does the stage: you as the lead, a helper with that role, or the user. "Review", "Brief" and "Pick" are sections of the skill file.
+The result is an answer, a pick between options, a cause or a verdict, with its sources. This playbook only reads: change no file outside your notes folder, the plan file and the agents file of the skill, install nothing and post nothing. The one exception is the variant trial. Do the stages in order. The word in brackets says who does the stage: you as the lead, a helper with that role, or the user. "Review", "Brief" and "Pick" are sections of the skill file.
 
 Variants. Name one in the plan.
 - question, the default.

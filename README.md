@@ -138,14 +138,14 @@ Pi has no subagent tool. So a Pi lead starts every helper through `delegate_task
 In T3 Code you choose the agent, the model, the thinking level and the feature of each role in your answer to the question on the helpers. This lets a small lead, such as Pi, hand the work to agents that have your full setup. The file `~/.config/orchestrate/t3-code.md` keeps your last answer.
 
 - The file is a Markdown list with one item for a role. Each item has the role, then the name that T3 Code has for the agent, then the model, the thinking level and the feature. `default`, or no item, means the lead's own agent and model for research and coding, and the table above for the review.
-- The lead passes the level to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. If a word is not a level that T3 Code lists for that model, the lead passes no level and tells you.
+- The lead passes the level to T3 Code as an option of the helper, under the name that T3 Code has for that option on that agent. If a word in the file is not a level that T3 Code lists for that model, the lead uses the default level, which is `high` when the model has it, and tells you.
 - For the feature `workflow` the lead sets the option `ultracode` of T3 Code for that helper. A helper on Claude Code otherwise takes this option from the thread of the lead. So the lead sets it to off for each other helper on a model that has it.
 - For the feature `goal` the lead starts the text of the helper with `/goal` and names no role in the call, because T3 Code puts a sentence before the text when the call has a role, and then no goal is set. A goal has at most 4,000 characters in Codex. The lead writes a longer brief into a file, and the goal names that file.
 - With the feature `workflow` or `subagents`, one helper gets the whole work of a stage, and it splits the work itself.
 - The file also has a section `## Choices`. It lists the agents that T3 Code offers on your machine, their models, in brackets after a model the thinking levels that T3 Code lists for it, and the features of the agent. Models with the same levels share one pair of brackets. The lead writes this section from the answer of T3 Code, and writes it again when the answer changes. T3 Code can leave models out of its answer. The list of the models then ends with ", and more".
 - You can also change the file outside a task: tell the lead to change the agents of the helpers, or edit the file. The lead changes only the roles that you name.
 - You can also name an agent in a task, for example "use Codex for the coding helper". The question then shows that agent in the row. For each cell the order is: words in the task, then your rules or the rules of the project, then the file, then the default.
-- When another agent or a schedule starts the task, the lead asks nothing. It uses the file, and with no file the defaults, and it writes no file.
+- When another agent or a schedule starts the task, the lead asks nothing. It uses the rows of the plan or the brief that it got, then the file, then the defaults. It changes no item of a role in the file, and it makes no file when none is there. It can write the section `## Choices` of a file that exists again.
 
 ```markdown
 - research: default
@@ -160,7 +160,7 @@ In T3 Code you choose the agent, the model, the thinking level and the feature o
 
 The final report of a run in T3 Code ends with the path of this file.
 
-Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, a model that you name is used as you wrote it. If it is from the vendor of the lead's own model, the final report says so. If you named an agent and no model, the vendor rule picks the model: the lead leaves the model to T3 Code when every model of that agent is from another vendor, and otherwise it picks such a model on that agent. If that agent has no such model and T3 Code has one elsewhere, the lead tells you and follows the table.
+Outside T3 Code the skill does not ask, and it writes no file. If you ask there to change the agents, the lead tells you that this choice exists only in T3 Code. For the reviewer, an agent or a model that you name in the task or in your answer is used as you wrote it. If it is from the vendor of the lead's own model, the final report says so. If you named an agent and no model, the lead picks a model of another vendor on that agent. If that agent has only models of the lead's own vendor, the lead uses the favorite model of that agent.
 
 In Codex, "no history" means `fork_turns` "none". Without it, `spawn_agent` gives the helper the whole history of the lead. An older form of the tool has `fork_context`, which gives no history when it is left out. In Claude Code, a helper is never a fork, because a fork also gets the whole history.
 
@@ -406,14 +406,14 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 
 ## What was not tested
 
-- A lead on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there. A lead on Codex ran once, in run 36.
+- A lead on Kiro inside T3 Code. Only `T3CODE_THREAD_ID` was checked there. A lead on Codex ran in runs 36 and 40.
 - A research helper on a host other than T3 Code with a Claude Code lead. Runs 32 to 34 had the only ones.
 - A long result of a coding helper, of a helper on Codex or on Pi, and of a helper that T3 Code starts as a thread. A research task with sources from the web. A lead that must write a long text from the files of its helpers.
-- The one more check that the user allows, and a reviewer that cannot run, with the count and the resends that the lead writes into the plan file. Only the cold reads had these cases. The stop after brief 2 happened once, in the review of version 2 itself.
+- The one more check that the user allows, and a reviewer that cannot run, with the count and the resends that the lead writes into the plan file. Only the cold reads had these cases. The stop after brief 2 happened in the review of version 2 itself and in run 39.
 - What the lead does after `BLOCKED`, and the status `NEEDS_CONTEXT`. No helper of a lead returned one.
 - The hand-over with the project's own review skill, and with a draft pull request.
-- A reviewer that cannot run, and a reviewer on the lead's own model.
-- A task that only asks for a review of a change that exists, and a starting prompt for a new thread, in a real run. A lead that does not have the skill and reads the two files that the plan names.
+- A reviewer that cannot run, in a real run. A reviewer on the lead's own model ran only in run 25.
+- A task that only asks for a review of a change that exists, with the playbooks, and a starting prompt for a new thread, in a real run. A lead that does not have the skill and reads the two files that the plan names.
 - These variants of the playbooks in a real run: a change in place, a change from a code review that exists, an urgent change, a decision, a cause, a check of a text, data, a trial run, and an update of a document. Stages 7 and 8 of the playbook `change`, and stages 7 and 8 of the playbook `document`.
 - A large task with the playbooks, and a part that picks its own playbook.
 - The playbooks outside T3 Code, and with Pi as the lead.
@@ -428,7 +428,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - For a large task: the notice of T3 Code before the message of the part, and a second large task in the same thread.
 - The plan file at its real path. Run 31 used a test folder.
 - A message typed by a person.
-- A thinking level for a research or coding helper, a level on an agent other than Codex, a level on a model that has no such option, and a level in the words of a task.
+- A thinking level on a model that has no such option, and a level in the words of a task. Runs 39 and 40 had a level for a coding helper on Codex and for a research helper and a reviewer on Claude Code.
 - The skill as the only rules of the lead. T3 Code gives every session its own rules on how to delegate, and the test machine also had the tester's own agent rules.
 - A full run with the skill from an install. Every run above got the skill from a copy in the scratch repository, from `pi --skill`, or as a file that the lead read.
 - The copy of the skill folder with no plugin, and the update of an installed plugin.
