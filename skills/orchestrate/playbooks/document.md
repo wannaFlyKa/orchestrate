@@ -3,9 +3,9 @@ The result is a document of one page or more, in the place that the user names. 
 
 Variants. Name one in the plan.
 - new document, the default. A design document also holds the options with your pick and the options that were not picked, and the high level comes before the low level.
-- update of a document that exists: stage 3 is a list of what is out of date or missing, each item with its source. An exact small edit needs no playbook.
+- update of a document that exists: stage 3 is a list of what is out of date or missing, each item with its source. For pages that other people see already, the changed pages stay a draft until the user says to put them in place. An exact small edit needs no playbook.
 
-A document with many units, such as a handbook, is a large task: one part for each group of units, as "Large task" says.
+A document with many units, such as a handbook with ten or more chapters, is a large task: one part for each group of units, as "Large task" says. A few pages are one document.
 
 1. Frame [lead]. Write into the plan: the reader, what the reader must decide or do, the documents and the versions to make, the reading time or the word limit of each one, the language, the place, and the notes and decisions of the user that the document must hold. Ask in one batch only for what the task does not say. Ask first whether a smaller thing is enough, such as one page or a list of talking points.
 2. Gather [research helpers]: stages 2 and 3 of the playbook `research`. Skip this stage when the user gives the sources. Mark each note of the user as confirmed, contradicted or not found.
