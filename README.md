@@ -20,12 +20,12 @@ The lead picks by the result that you want at the end.
 
 | You want | The lead uses |
 |---|---|
-| One answer, or a few edits | No playbook. The lead does the task itself. |
-| A task that one of your skills does | That skill |
+| One answer from one kind of source, or a few edits | No playbook. The lead does the task itself. |
+| A task that one of your skills does as a whole | That skill |
 | A review of a change that exists | Your review skill, or one review brief |
 | Changed code, settings or installed tools | The playbook `change` |
 | A document of one page or more | The playbook `document` |
-| An answer, a pick, a cause or a verdict that you will act on, or that needs several sources | The playbook `research` |
+| An answer, a pick, a cause or a verdict that needs three or more parts or kinds of source, or a check | The playbook `research` |
 
 - `change`: scope, facts when one is missing, build, prove, review, hand over. The comments of reviewers and the steps after the merge run only on your request. One variant is a change in place with no code review, such as settings or a clean-up. For a removal the lead lists what goes and what stays, and waits for your yes.
 - `research`: scope, collect with read-only helpers, a list of the claims, a check of the claims by a reviewer when you will act on the result, the result, your next step. The variants are a decision between options, a cause, a check of a text, data and a trial run. The lead does not choose for you.
@@ -44,7 +44,7 @@ When you ask for a starting prompt for a new thread or for another lead, the lea
 A reviewer agent nearly always finds one more thing, also in work that an earlier review passed. So a count ends the review, and not an answer with no findings. One result gets at most 2 review briefs: the review, and one check of the fix. A result is one change, one list of claims or one document.
 
 - Only a finding that names a concrete failure gets a fix: an input or a state that gives a wrong result in the work as it is today. For a text, that is a statement that a named source contradicts, two statements that contradict each other, or a step that cannot be done as written. The lead names every other finding in the final report and does not fix it.
-- The second brief holds only the fix and the list of the first findings, with what the lead did for each one. That reviewer does not report again a finding that the lead did not fix, and it does not review what the fix did not change.
+- The second brief holds the fix and the list of the first findings, with what the lead did for each one, and not the whole result again. That reviewer does not report again a finding that the lead did not fix, and it does not review what the fix did not change.
 - After the first brief the lead adds nothing to the result that no finding asks for. Work that you add then is a new result.
 - The count is in the plan file, so a context compaction cannot lose it.
 - If the check of the fix still finds a concrete failure, the lead stops and asks you. Only your own words allow one more check.
@@ -220,6 +220,8 @@ Runs 35 to 38. Each run had its own scratch git repository with no remote, with 
 - Run 38, a pick in the middle of a thread, with Claude Code on Claude Fable 5.2 as the lead. The message said that six earlier answers of the thread had settled a new option, gave a file with the findings, and then the words of the user: build it, only the local change, no review and no hand over. The lead picked the playbook `change` and said why in one line. Its plan named the findings under `Read first`. It ran the stages Scope, Build and Prove itself, with no helper and no review brief, and stopped as `Stop at: local change` says, with 6 tests that passed and no commit.
 - In each run the plan file had the items of the template and the id of the thread in its name. The final report named the playbook, the path of the plan file and the count of the reviews.
 - The first start of runs 35, 37 and 38 took the option `ultracode` of T3 Code from the test thread. That option tells a Claude Code session to run workflows. These three runs were stopped before they changed a file and were started again with the option off.
+- After run 38, GPT-6.2 Astra at `high` reviewed the change once, with five subagents, one for each review point. It had 17 findings, and 16 changed the text. A reviewer that cannot run, or that answers `NEEDS_CONTEXT` or `BLOCKED`, does not count, and the lead sends that brief again at most 2 times. A task is direct when it is one answer with one or two parts from one kind of source, also when a number must be measured. A skill of the session that does the whole task counts as named. A request for work with no goal is no task yet, also when the user names a playbook. The hand-over checks the last commit that a reviewer saw. A change in no repository has the difference to its saved copy as its diff. The playbook `research` can stop at the plan. The lead writes the notes itself when the user gives the sources of a document, and it counts the words again after the review. A task that only asks for a review needs no plan file. Brief 2 has no review points also by hard limit 4. Not changed: a handbook that is a large task has its own count of reviews for each part. No run used these points.
+- Three new sessions on Claude Fable 5.2 then read the text and answered 53 cases, the 40 cases above and 13 new ones for these points, with no helper started. Of the 53 answers, 49, 48 and 45 held every point of the key, and no answer had the main point wrong. Four points changed after it: the starting prompt names "the files" of the plan, "a plan" is no example of a document in the pick, the lead cuts a document that is over its limit after the review, and the lead saves a copy before a fix in no repository.
 - The scratch repositories were removed after the runs.
 
 ### Version 1
@@ -387,7 +389,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - A subagent of the Codex reviewer that gives no answer.
 - A model in the research item or the coding item of the agents file. Runs 23 to 25 changed only the review item.
 - Rex, herdr, Paseo and Orca. The skill has no column for them.
-- The rules added on 2026-12-18. No run used them: the command and the output of the check in the result of a helper, and the lead that runs a check itself when they are missing. The diff of the fix in the brief of a review after a fix, also for the helper that writes the review points and for the subagents of a Codex reviewer, and a check that the lead runs and that fails. The file and the line in each finding, the `minor` findings, and a round with both kinds of finding. The limit of 3 running parts, a chain of parts that share a file, and two running parts that find out during their work that they need the same file. The skill has no rule for that last case. Your rules in the brief of a helper on another agent.
+- The rules added on 2026-12-18. No run used them: the command and the output of the check in the result of a helper, and the lead that runs a check itself when they are missing. A check that the lead runs and that fails. The file and the line in each finding, the `minor` findings, and a round with both kinds of finding. The limit of 3 running parts, a chain of parts that share a file, and two running parts that find out during their work that they need the same file. The skill has no rule for that last case. Your rules in the brief of a helper on another agent.
 
 ## License
 
