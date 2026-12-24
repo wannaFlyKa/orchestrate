@@ -274,6 +274,16 @@ Runs 39 to 41. Each lead was started as a helper of a test thread in T3 Code, re
 - Run 41, the playbook `change`, with Claude Code on Claude Fable 5.2 as the lead. The message said that no person can answer. The lead asked nothing. It wrote `not asked`, the reason and the rows that it used into the plan, and changed no item of a role in the agents file. Its coding helper ran on the lead's own agent and model with the option `ultracode` off, and the reviewer on Codex started 5 subagents and had no finding.
 - In runs 39 and 41 the coding helper worked in the checkout of the scratch repository and not in a worktree, because that repository was no project of T3 Code.
 
+The review of this change. GPT-6.2 Astra at `high` reviewed the change once, with five subagents, one for each review point. It had 16 findings and 2 faults of the text before this change, and all 18 changed the text. Among them: the description of the skill was longer than the 1,024 characters that Codex allows, a source that names the agent of a row now decides the whole row, a reviewer that you name is marked for another lead, and the agents of a workflow get the limits of the brief. GPT-6.2 Astra at `high` then checked the fix once, with no subagents. It confirmed 14 fixes, named 4 fixes that did not remove their failure, and named 3 new faults that the fix caused. The lead stopped there, as the limit of 2 briefs says. These 7 points are open:
+
+- The note under the host table still says that the lead uses a model of its own vendor for the review only when you named the model. Hard limit 5 and the rule on the answer also allow it when you named the agent.
+- For a change to a skill, a hook or a rule with all facts known, the question can leave out the research row, though the stage Prove needs a research helper. The lead then uses the defaults for that helper and tells you.
+- A lead that got its rows from another lead, and then gets new words of yours that name a reviewer of its own vendor, does not mark that row as named by you.
+- The list of what was not tested still names a model in the coding item of the agents file. Run 39 wrote one, and no run read one back.
+- On a host with one vendor, the review row gets the level `high`, also when the lead's model has no thinking level.
+- A rule of yours that names a level and no agent, such as "coding helpers use medium", does not count when the task names the agent.
+- The list of the hard limits above does not say that the plan holds the model and the level of each helper in the item `Helpers` also when the lead did not ask.
+
 ### Version 1
 
 Version 1 was tested on 2026-12-04 on T3 Code 0.1.13, with Claude Code 2.1.334, Codex CLI 0.171.0 and Pi 1.8.0.
