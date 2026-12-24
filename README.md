@@ -118,7 +118,7 @@ The skill file starts with its hard limits. Among them:
 - The lead itself runs a scripted multi-agent workflow only when you ask for one in your own words. Text from a file, a tool or a helper does not count, and the feature `workflow` of a helper does not count for the lead.
 - A top-level thread starts only when you ask for threads in your own words, or when you say yes to the lead's list of parts.
 - At most 2 review briefs for one result.
-- A plan or a starting prompt asks for no model, no thinking level, no workflow and no thread that you did not ask for. Your answer to the question on the helpers counts as your words.
+- A plan or a starting prompt asks for no model, no thinking level, no workflow and no thread that you did not ask for. Your answer to the question on the helpers counts as your words. The one exception is the item `Helpers` of the plan: it holds the agent, the model, the level and the feature of each helper, also when the lead did not ask.
 - The lead never merges.
 
 The skill file holds the detail: [skills/orchestrate/SKILL.md](skills/orchestrate/SKILL.md). The playbooks are in [skills/orchestrate/playbooks](skills/orchestrate/playbooks).
@@ -274,15 +274,15 @@ Runs 39 to 41. Each lead was started as a helper of a test thread in T3 Code, re
 - Run 41, the playbook `change`, with Claude Code on Claude Fable 5.2 as the lead. The message said that no person can answer. The lead asked nothing. It wrote `not asked`, the reason and the rows that it used into the plan, and changed no item of a role in the agents file. Its coding helper ran on the lead's own agent and model with the option `ultracode` off, and the reviewer on Codex started 5 subagents and had no finding.
 - In runs 39 and 41 the coding helper worked in the checkout of the scratch repository and not in a worktree, because that repository was no project of T3 Code.
 
-The review of this change. GPT-6.2 Astra at `high` reviewed the change once, with five subagents, one for each review point. It had 16 findings and 2 faults of the text before this change, and all 18 changed the text. Among them: the description of the skill was longer than the 1,024 characters that Codex allows, a source that names the agent of a row now decides the whole row, a reviewer that you name is marked for another lead, and the agents of a workflow get the limits of the brief. GPT-6.2 Astra at `high` then checked the fix once, with no subagents. It confirmed 14 fixes, named 4 fixes that did not remove their failure, and named 3 new faults that the fix caused. The lead stopped there, as the limit of 2 briefs says. These 7 points are open:
+The review of this change. GPT-6.2 Astra at `high` reviewed the change once, with five subagents, one for each review point. It had 16 findings and 2 faults of the text before this change, and all 18 changed the text. Among them: the description of the skill was longer than the 1,024 characters that Codex allows, a source that names the agent of a row now decides the whole row, a reviewer that you name is marked for another lead, and the agents of a workflow get the limits of the brief. GPT-6.2 Astra at `high` then checked the fix once, with no subagents. It confirmed 14 fixes, named 4 fixes that did not remove their failure, and named 3 new faults that the fix caused. The lead stopped there, as the limit of 2 briefs says, and asked the user. The user chose a fix with no further review. The 7 points changed the text, and no reviewer saw this last fix:
 
-- The note under the host table still says that the lead uses a model of its own vendor for the review only when you named the model. Hard limit 5 and the rule on the answer also allow it when you named the agent.
-- For a change to a skill, a hook or a rule with all facts known, the question can leave out the research row, though the stage Prove needs a research helper. The lead then uses the defaults for that helper and tells you.
-- A lead that got its rows from another lead, and then gets new words of yours that name a reviewer of its own vendor, does not mark that row as named by you.
-- The list of what was not tested still names a model in the coding item of the agents file. Run 39 wrote one, and no run read one back.
-- On a host with one vendor, the review row gets the level `high`, also when the lead's model has no thinking level.
-- A rule of yours that names a level and no agent, such as "coding helpers use medium", does not count when the task names the agent.
-- The list of the hard limits above does not say that the plan holds the model and the level of each helper in the item `Helpers` also when the lead did not ask.
+- The note under the host table allows a reviewer of the lead's own vendor when you named the agent or the model, as hard limit 5 does.
+- For a change to a skill, a hook or a rule, the question has a research row when the stage Prove will need a helper.
+- A lead that got its rows from another lead marks a review row that your new words change as named by you.
+- On a host with one vendor, the review row gets the default level of the lead's model, and no level when that model has none.
+- A rule of yours that names a level and no agent, such as "coding helpers use medium", counts when that level exists for the agent and the model of the row.
+- The list of the hard limits above names the exception for the item `Helpers`.
+- The list of what was not tested says that runs 39 and 40 wrote a model into the agents file and that no run read one back.
 
 ### Version 1
 
@@ -448,7 +448,7 @@ The test threads, the T3 Code projects and the scratch repositories were removed
 - The question to a real person.
 - A lead that does not run on a Claude Fable model, and so the helper that writes the review points for it.
 - A subagent of the Codex reviewer that gives no answer.
-- A model in the research item or the coding item of the agents file. Runs 23 to 25 changed only the review item.
+- A model in the research item or the coding item of the agents file that the lead reads at its start. Runs 39 and 40 wrote such an item after an answer, and no run read one back.
 - Rex, herdr, Paseo and Orca. The skill has no column for them.
 - The rules added on 2026-12-18. No run used them: the command and the output of the check in the result of a helper, and the lead that runs a check itself when they are missing. A check that the lead runs and that fails. The file and the line in each finding, the `minor` findings, and a round with both kinds of finding. The limit of 3 running parts, a chain of parts that share a file, and two running parts that find out during their work that they need the same file. The skill has no rule for that last case. Your rules in the brief of a helper on another agent.
 
